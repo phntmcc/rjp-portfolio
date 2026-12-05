@@ -1,82 +1,42 @@
 "use client";
 
-import {
-	type CSSProperties,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
-import { AmbientBackground } from "@/components/case-study/ambient-background";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { AtAGlance } from "@/components/case-study/at-a-glance";
 import { CaseStudyArticle } from "@/components/case-study/case-study-article";
-import { CaseStudyFooterNav } from "@/components/case-study/case-study-footer-nav";
-import { CaseStudyHero } from "@/components/case-study/case-study-hero";
+import { CaseStudySectionRail } from "@/components/case-study/case-study-section-rail";
+import { CaseStudyStage } from "@/components/case-study/case-study-stage";
+import { NextUp } from "@/components/case-study/next-up";
 import {
-	CaseStudyMobileRail,
-	CaseStudyRail,
-} from "@/components/case-study/case-study-rail";
-import { ScrollReveal } from "@/components/case-study/scroll-reveal";
-import {
-	buildSectionManifest,
-	type CaseStudy,
-	type CaseStudyNeighbors,
-} from "@/content/case-studies";
-import { useCaseStudyScroll } from "@/hooks/use-case-study-scroll";
+	initialEntrancePhase,
+	useStageEntrance,
+} from "@/components/case-study/use-stage-entrance";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { isViewTransitionActive } from "@/components/navigation/transition-routing";
+import type { CaseStudy } from "@/content/case-studies";
 import { brandFaviconDataUrl } from "@/lib/brand-mark";
-import { PAGE_BOTTOM_PADDING_CLASS } from "@/lib/layout-constants";
 
 type CaseStudyPageProps = {
 	caseStudy: CaseStudy;
-	neighbors: CaseStudyNeighbors;
+	next: CaseStudy;
 };
 
-function formatActiveCount(activeIndex: number, total: number) {
-	const pad = (value: number) => String(value).padStart(2, "0");
-	return `${pad(activeIndex + 1)}/${pad(total)}`;
-}
+export function CaseStudyPage({ caseStudy, next }: CaseStudyPageProps) {
+	// On a fresh load (or a page transition) the panel and cover make their
+	// own entrance; arriving through a morph, the morph brings them in. Either
+	// way the copy, the collage and the at-a-glance row assemble afterwards.
+	const [entrance] = useState(initialEntrancePhase);
+	const [animate] = useState(() => !isViewTransitionActive());
+	const mainRef = useRef<HTMLElement>(null);
+	const accent = caseStudy.accent;
+	useStageEntrance(mainRef, caseStudy.slug);
 
-export function CaseStudyPage({ caseStudy, neighbors }: CaseStudyPageProps) {
-	const pageRootRef = useRef<HTMLElement>(null);
-
-	const sections = useMemo(() => buildSectionManifest(caseStudy), [caseStudy]);
-
-	const [activeSectionId, setActiveSectionId] = useState<string | null>(
-		sections[0]?.id ?? null,
-	);
-
-	const handleActiveSectionChange = useCallback((sectionId: string | null) => {
-		if (!sectionId) return;
-		setActiveSectionId(sectionId);
-	}, []);
-
-	useCaseStudyScroll({
-		resetKey: caseStudy.slug,
-		rootRef: pageRootRef,
-		onActiveSectionChange: handleActiveSectionChange,
-	});
-
-	const activeIndex = sections.findIndex(
-		(section) => section.id === activeSectionId,
-	);
-	const activeCount = formatActiveCount(
-		activeIndex === -1 ? 0 : activeIndex,
-		sections.length,
-	);
-	const readingNow =
-		sections.find((section) => section.id === activeSectionId)?.label ??
-		sections[0]?.label ??
-		"";
-
-	const caseIndex = `${caseStudy.index} / ${String(neighbors.total).padStart(2, "0")}`;
-
-	const accentStyle = caseStudy.accent
-		? ({ "--accent": caseStudy.accent } as CSSProperties)
-		: undefined;
+	const style = {
+		"--stage-pastel": caseStudy.pastel,
+		...(accent ? { "--accent": accent } : {}),
+	} as CSSProperties;
 
 	// Propagate the brand accent to the document root so shared chrome outside
-	// this page (the header mark, the body-portaled ambient blob) inherits it.
-	const accent = caseStudy.accent;
+	// this page (the nav mark, its progress line) inherits it.
 	useEffect(() => {
 		if (!accent) return;
 		const root = document.documentElement;
@@ -134,52 +94,24 @@ export function CaseStudyPage({ caseStudy, neighbors }: CaseStudyPageProps) {
 		};
 	}, [accent]);
 
-	const scrollToSection = useCallback((sectionId: string) => {
-		const element = document.getElementById(`sec-${sectionId}`);
-		if (!element) return;
-		const offset = window.innerWidth >= 1024 ? 120 : 136;
-		const top = element.getBoundingClientRect().top + window.scrollY - offset;
-		window.scrollTo({ top, behavior: "smooth" });
-	}, []);
-
 	return (
-		<>
-			<AmbientBackground />
-
-			<main
-				ref={pageRootRef}
-				id="pageRoot"
-				style={accentStyle}
-				className={`case-study-page relative z-1 ${PAGE_BOTTOM_PADDING_CLASS}`}
-			>
-				<CaseStudyHero caseStudy={caseStudy} caseIndex={caseIndex} />
-
-				<div id="railArticleWrap" className="relative z-2">
-					<CaseStudyMobileRail
-						sections={sections}
-						activeSectionId={activeSectionId}
-						onSectionClick={scrollToSection}
-					/>
-
-					<div className="grid grid-cols-1 gap-12 lg:grid-cols-[220px_minmax(0,1fr)]">
-						<CaseStudyRail
-							sections={sections}
-							activeSectionId={activeSectionId}
-							activeCount={activeCount}
-							readingNow={readingNow}
-							onSectionClick={scrollToSection}
-						/>
-
-						<article className="min-w-0">
-							<CaseStudyArticle caseStudy={caseStudy} />
-						</article>
-					</div>
-				</div>
-
-				<ScrollReveal revealKey="footer">
-					<CaseStudyFooterNav neighbors={neighbors} />
-				</ScrollReveal>
-			</main>
-		</>
+		<main
+			ref={mainRef}
+			id="pageRoot"
+			style={style}
+			className="case-study-page"
+			data-direct={entrance === "settled" ? "" : undefined}
+			data-arrival={entrance !== "settled" && animate ? "page" : undefined}
+			data-entrance={entrance}
+		>
+			<CaseStudyStage caseStudy={caseStudy} animate={animate} />
+			<AtAGlance caseStudy={caseStudy} />
+			<CaseStudySectionRail sections={caseStudy.sections} />
+			<article className="cs-body">
+				<CaseStudyArticle caseStudy={caseStudy} />
+			</article>
+			<NextUp next={next} />
+			<SiteFooter />
+		</main>
 	);
 }

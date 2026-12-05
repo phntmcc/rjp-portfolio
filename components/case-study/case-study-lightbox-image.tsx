@@ -1,6 +1,5 @@
 "use client";
 
-import { ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import {
@@ -13,19 +12,16 @@ type CaseStudyLightboxImageProps = {
 	alt: string;
 	width: number;
 	height: number;
-	priority?: boolean;
 	className?: string;
-	imageClassName?: string;
 };
 
+/** A framed image that opens full size in the frosted lightbox. */
 export function CaseStudyLightboxImage({
 	src,
 	alt,
 	width,
 	height,
-	priority,
 	className,
-	imageClassName,
 }: CaseStudyLightboxImageProps) {
 	const [open, setOpen] = useState(false);
 
@@ -50,23 +46,17 @@ export function CaseStudyLightboxImage({
 				type="button"
 				onClick={openLightbox}
 				aria-label={`Open image: ${alt}`}
-				className={`group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-white/11 bg-[#141414] p-0 text-left ${className ?? ""}`}
+				className={`cs-frame ${className ?? ""}`}
+				data-portrait={height > width ? "" : undefined}
 			>
 				<Image
 					src={src}
 					alt={alt}
 					width={width}
 					height={height}
-					unoptimized
-					priority={priority}
-					className={`block h-auto w-full brightness-105 contrast-105 ${imageClassName ?? ""}`}
+					sizes="(min-width: 1440px) 1400px, 100vw"
+					className="block h-auto w-full"
 				/>
-				<div
-					aria-hidden
-					className="pointer-events-none absolute right-3 top-3 z-10 flex size-8 items-center justify-center rounded-full border border-white/10 bg-black/60 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-				>
-					<ZoomIn className="size-4 text-[#d4d4d4]" />
-				</div>
 			</button>
 			<PhotoLightbox
 				photos={lightboxPhotos}
@@ -74,6 +64,7 @@ export function CaseStudyLightboxImage({
 				onClose={closeLightbox}
 				showDetails={false}
 				useAspectRatioFrame={false}
+				variant="frost"
 			/>
 		</>
 	);

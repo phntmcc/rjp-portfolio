@@ -1,31 +1,56 @@
 "use client";
 
 import type { Session } from "@supabase/supabase-js";
-import { Loader2, LogOut, Upload } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { PageHeader } from "@/components/layout/page-header";
-import { DISPLAY_MAX_PX } from "@/lib/photography-constants";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { Loader2 } from "lucide-react";
 import {
-	getClientAdminEmailAllowlist,
-	isEmailInAllowlist,
-} from "@/lib/supabase/env";
+	type FormEvent,
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
+import {
+	AccessErrorCard,
+	NotAllowedCard,
+} from "@/components/admin/not-allowed-card";
+import { SignInCard, type SignInPhase } from "@/components/admin/sign-in-card";
+import type { ExistingLocation } from "@/components/admin/upload-format";
+import { UploadScreen } from "@/components/admin/upload-screen";
+import { EntranceMain } from "@/components/navigation/entrance-main";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { usePhotoUploadQueue } from "./use-photo-upload-queue";
 
-type UploadResult = {
-	fileName: string;
-	ok: boolean;
-	message: string;
-};
+/** Supabase allows one magic link per address about once a minute. */
+const RESEND_COOLDOWN_S = 60;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type ExistingLocation = {
-	name: string;
-	slug: string;
-};
+/** Whether the signed-in account may upload, as the server decides it. */
+type Access = "checking" | "allowed" | "denied" | "error";
 
-const adminEmails = getClientAdminEmailAllowlist();
+/**
+ * A magic link that failed comes back with the reason in the URL hash
+ * (`#error_code=otp_expired&...`). Reads it, words it, and tidies the URL.
+ */
+function takeLinkError() {
+	if (typeof window === "undefined" || !window.location.hash) return null;
+	const params = new URLSearchParams(window.location.hash.slice(1));
+	const code = params.get("error_code") ?? params.get("error");
+	if (!code) return null;
+	window.history.replaceState(
+		null,
+		"",
+		window.location.pathname + window.location.search,
+	);
+	return code === "otp_expired"
+		? "That sign-in link has expired or was already used. Send a new one."
+		: "That sign-in link didn't work. Send a new one.";
+}
 
-function isClientEmailAllowed(email: string | undefined) {
-	return isEmailInAllowlist(email, adminEmails);
+/** Seconds Supabase asks to wait before another link ("after 42 seconds"). */
+function readCooldown(message: string | undefined) {
+	const wait = /after (\d+) seconds?/i.exec(message ?? "");
+	return wait ? Number(wait[1]) : RESEND_COOLDOWN_S;
 }
 
 export default function AdminPhotosPage() {
@@ -33,24 +58,35 @@ export default function AdminPhotosPage() {
 	const [session, setSession] = useState<Session | null>(null);
 	const [loadingSession, setLoadingSession] = useState(true);
 	const [email, setEmail] = useState("");
-	const [emailSent, setEmailSent] = useState(false);
+	const [phase, setPhase] = useState<SignInPhase>("idle");
 	const [authError, setAuthError] = useState<string | null>(null);
+	const [cooldown, setCooldown] = useState(0);
+	// The server's answer, for the account it was asked about.
+	const [checked, setChecked] = useState<{
+		userId: string;
+		access: Exclude<Access, "checking">;
+	} | null>(null);
+	const [accessAttempt, setAccessAttempt] = useState(0);
+	const [places, setPlaces] = useState<ExistingLocation[]>([]);
 
-	const [files, setFiles] = useState<File[]>([]);
-	const [existingLocations, setExistingLocations] = useState<
-		ExistingLocation[]
-	>([]);
-	const [selectedLocationSlug, setSelectedLocationSlug] = useState("");
-	const [locationName, setLocationName] = useState("");
-	const [locationSlug, setLocationSlug] = useState("");
-	const [uploading, setUploading] = useState(false);
-	const [uploadProgress, setUploadProgress] = useState(0);
-	const [results, setResults] = useState<UploadResult[]>([]);
+	// Read per request: a long batch can outlive the access token, and the
+	// client refreshes it in the background.
+	const getAccessToken = useCallback(async () => {
+		const { data } = await supabase.auth.getSession();
+		return data.session?.access_token ?? null;
+	}, [supabase]);
+	const queue = usePhotoUploadQueue(getAccessToken);
 
 	useEffect(() => {
 		void supabase.auth
 			.getSession()
-			.then(({ data }) => setSession(data.session))
+			.then(({ data }) => {
+				setSession(data.session);
+				if (!data.session) {
+					const linkError = takeLinkError();
+					if (linkError) setAuthError(linkError);
+				}
+			})
 			.finally(() => setLoadingSession(false));
 
 		const {
@@ -63,36 +99,68 @@ export default function AdminPhotosPage() {
 	}, [supabase]);
 
 	useEffect(() => {
-		if (!session?.access_token || !isClientEmailAllowed(session.user.email))
-			return;
+		if (cooldown <= 0) return;
+		const timer = window.setTimeout(() => setCooldown((s) => s - 1), 1000);
+		return () => window.clearTimeout(timer);
+	}, [cooldown]);
 
-		void fetch("/api/admin/photos/locations", {
-			headers: {
-				Authorization: `Bearer ${session.access_token}`,
-			},
-		})
-			.then(async (response) => {
-				if (!response.ok) return null;
-				return (await response.json()) as { locations?: ExistingLocation[] };
-			})
-			.then((payload) => setExistingLocations(payload?.locations ?? []))
-			.catch(() => setExistingLocations([]));
-	}, [session]);
+	// The server decides who may upload: the locations route answers 200 for
+	// an admin and 401 `auth_denied` for anyone else. Re-checked per account
+	// (not per token refresh), and it brings the place suggestions with it.
+	const userId = session?.user.id ?? null;
+	const access: Access =
+		userId && checked?.userId === userId ? checked.access : "checking";
+	// biome-ignore lint/correctness/useExhaustiveDependencies: accessAttempt re-runs the check on "Try again".
+	useEffect(() => {
+		if (!userId) return;
+		let cancelled = false;
+		const settle = (result: Exclude<Access, "checking">) => {
+			if (!cancelled) setChecked({ userId, access: result });
+		};
 
-	const selectedFilesLabel = useMemo(() => {
-		if (files.length === 0) return "No files selected";
-		if (files.length === 1) return files[0].name;
-		return `${files.length} files selected`;
-	}, [files]);
+		void (async () => {
+			try {
+				const token = await getAccessToken();
+				if (!token) {
+					if (!cancelled) setSession(null);
+					return;
+				}
+				const response = await fetch("/api/admin/photos/locations", {
+					headers: { Authorization: `Bearer ${token}` },
+				});
+				const payload = (await response.json().catch(() => null)) as {
+					locations?: ExistingLocation[];
+					code?: string;
+				} | null;
+				if (cancelled) return;
+				if (response.ok) {
+					setPlaces(payload?.locations ?? []);
+					settle("allowed");
+				} else if (response.status === 401 && payload?.code === "auth_denied") {
+					settle("denied");
+				} else if (response.status === 401) {
+					// No usable token after all: back to signing in.
+					await supabase.auth.signOut();
+					if (!cancelled) setSession(null);
+				} else {
+					settle("error");
+				}
+			} catch {
+				settle("error");
+			}
+		})();
 
-	const handleMagicLink = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
+		return () => {
+			cancelled = true;
+		};
+	}, [userId, getAccessToken, supabase, accessAttempt]);
+
+	const sendLink = async () => {
 		setAuthError(null);
-		setEmailSent(false);
 		const normalizedEmail = email.trim().toLowerCase();
 
-		if (!isClientEmailAllowed(normalizedEmail)) {
-			setAuthError("This email is not allowed for admin access.");
+		if (!EMAIL_PATTERN.test(normalizedEmail)) {
+			setAuthError("That doesn't look like an email address.");
 			return;
 		}
 
@@ -101,301 +169,100 @@ export default function AdminPhotosPage() {
 				? `${window.location.origin}/admin/photos`
 				: undefined;
 
-		const { error } = await supabase.auth.signInWithOtp({
-			email: normalizedEmail,
-			options: { emailRedirectTo: redirectTo },
-		});
-
-		if (error) {
-			setAuthError(error.message);
+		const wasSent = phase === "sent";
+		setPhase("sending");
+		let waitFor = RESEND_COOLDOWN_S;
+		try {
+			const { error } = await supabase.auth.signInWithOtp({
+				email: normalizedEmail,
+				options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
+			});
+			// Unknown addresses, refusals and rate limits all get the same
+			// neutral confirmation, so the page never says who is allowed.
+			if (error) waitFor = readCooldown(error.message);
+		} catch {
+			// Only a request that never got out is reported as an error.
+			setAuthError(
+				"Couldn't reach the sign-in service. Check your connection and try again.",
+			);
+			setPhase(wasSent ? "sent" : "idle");
 			return;
 		}
 
-		setEmailSent(true);
+		setCooldown(waitFor);
+		setPhase("sent");
+	};
+
+	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		void sendLink();
 	};
 
 	const handleSignOut = async () => {
 		await supabase.auth.signOut();
 		setSession(null);
-	};
-
-	const handleUpload = async (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		if (!session?.access_token || files.length === 0 || !locationName.trim()) {
-			return;
-		}
-
-		setUploading(true);
-		setUploadProgress(0);
-		setResults([]);
-
-		const nextResults: UploadResult[] = [];
-
-		for (let index = 0; index < files.length; index += 1) {
-			const file = files[index];
-			const formData = new FormData();
-			formData.set("file", file);
-			formData.set("locationName", locationName.trim());
-			if (locationSlug.trim())
-				formData.set("locationSlug", locationSlug.trim());
-
-			const response = await fetch("/api/admin/photos/upload", {
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${session.access_token}`,
-				},
-				body: formData,
-			});
-
-			if (!response.ok) {
-				const errorPayload = (await response.json().catch(() => null)) as {
-					error?: string;
-				} | null;
-				nextResults.push({
-					fileName: file.name,
-					ok: false,
-					message: errorPayload?.error ?? "Upload failed",
-				});
-			} else {
-				nextResults.push({
-					fileName: file.name,
-					ok: true,
-					message: "Uploaded successfully",
-				});
-			}
-
-			setUploadProgress(Math.round(((index + 1) / files.length) * 100));
-			setResults([...nextResults]);
-		}
-
-		setUploading(false);
+		setChecked(null);
+		setPhase("idle");
+		setAuthError(null);
 	};
 
 	const userEmail = session?.user.email ?? "";
-	const isAuthorizedSession = isClientEmailAllowed(userEmail);
+	const loading = loadingSession || (session !== null && access === "checking");
 
-	if (loadingSession) {
-		return (
-			<main className="flex min-h-[50vh] items-center justify-center">
-				<Loader2 className="size-6 animate-spin text-neutral-400" />
-			</main>
+	let content: ReactNode;
+	if (loading) {
+		content = (
+			<div className="adm-loading" role="status">
+				<Loader2 aria-hidden className="adm-loading-icon animate-spin" />
+				<span className="sr-only">Checking your session</span>
+			</div>
+		);
+	} else if (!session) {
+		content = (
+			<SignInCard
+				email={email}
+				onEmailChange={(value) => {
+					setEmail(value);
+					if (authError) setAuthError(null);
+				}}
+				phase={phase}
+				error={authError}
+				cooldown={cooldown}
+				onSubmit={handleSubmit}
+				onResend={() => void sendLink()}
+				onChangeEmail={() => {
+					setPhase("idle");
+					setAuthError(null);
+				}}
+			/>
+		);
+	} else if (access === "denied") {
+		content = (
+			<NotAllowedCard
+				email={userEmail}
+				onSignOut={() => void handleSignOut()}
+			/>
+		);
+	} else if (access === "error") {
+		content = (
+			<AccessErrorCard
+				onRetry={() => {
+					setChecked(null);
+					setAccessAttempt((n) => n + 1);
+				}}
+				onSignOut={() => void handleSignOut()}
+			/>
+		);
+	} else {
+		content = (
+			<UploadScreen
+				userEmail={userEmail}
+				onSignOut={() => void handleSignOut()}
+				queue={queue}
+				places={places}
+			/>
 		);
 	}
 
-	if (!session) {
-		return (
-			<main className="mx-auto w-full max-w-xl space-y-5 pb-24">
-				<PageHeader
-					title="Photo Upload Admin"
-					description="Sign in with your admin email to upload and tag photography assets."
-					className="mb-0"
-				/>
-				<form
-					onSubmit={handleMagicLink}
-					className="space-y-4 rounded-2xl border border-white/10 bg-white/3 p-5"
-				>
-					<div className="space-y-1.5">
-						<label className="text-sm text-neutral-300" htmlFor="email">
-							Email
-						</label>
-						<input
-							id="email"
-							type="email"
-							required
-							value={email}
-							onChange={(event) => setEmail(event.target.value)}
-							className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none transition focus:border-white/35"
-							placeholder="you@example.com"
-						/>
-						{adminEmails.length > 0 ? (
-							<p className="text-xs text-neutral-500">
-								Allowed: {adminEmails.join(", ")}
-							</p>
-						) : null}
-					</div>
-					<button
-						type="submit"
-						className="rounded-lg border border-white/15 bg-white/8 px-4 py-2 text-sm text-white transition hover:bg-white/12"
-					>
-						Send magic link
-					</button>
-					{emailSent ? (
-						<p className="text-sm text-emerald-300">
-							Magic link sent. Check your inbox.
-						</p>
-					) : null}
-					{authError ? (
-						<p className="text-sm text-red-300">{authError}</p>
-					) : null}
-				</form>
-			</main>
-		);
-	}
-
-	if (!isAuthorizedSession) {
-		return (
-			<main className="mx-auto w-full max-w-xl space-y-4 pb-24">
-				<PageHeader
-					title="Photo Upload Admin"
-					description="Sign out and use your approved admin email."
-					className="mb-0"
-					actions={
-						<p className="text-base text-red-300">
-							This account is signed in but not allowed to upload photos.
-						</p>
-					}
-				/>
-				<button
-					type="button"
-					onClick={handleSignOut}
-					className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-neutral-200 transition hover:bg-white/10"
-				>
-					<LogOut className="size-4" />
-					Sign out
-				</button>
-			</main>
-		);
-	}
-
-	return (
-		<main className="mx-auto w-full max-w-3xl space-y-5 pb-24">
-			<section className="animate-resume-in flex flex-wrap items-start justify-between gap-3">
-				<PageHeader
-					title="Photo Upload Admin"
-					description={`Upload optimized JPEGs (${DISPLAY_MAX_PX}px max), auto-extract EXIF metadata, and apply one location/slug to the full batch.`}
-					className="mb-0 max-w-2xl"
-				/>
-				<button
-					type="button"
-					onClick={handleSignOut}
-					className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-neutral-200 transition hover:bg-white/10"
-				>
-					<LogOut className="size-4" />
-					Sign out
-				</button>
-			</section>
-
-			<form
-				onSubmit={handleUpload}
-				className="space-y-5 rounded-2xl border border-white/10 bg-white/3 p-5"
-			>
-				{existingLocations.length > 0 ? (
-					<div className="space-y-1.5">
-						<label
-							className="text-sm text-neutral-300"
-							htmlFor="existingLocation"
-						>
-							Use existing location (recommended)
-						</label>
-						<select
-							id="existingLocation"
-							value={selectedLocationSlug}
-							onChange={(event) => {
-								const slug = event.target.value;
-								setSelectedLocationSlug(slug);
-								const selected = existingLocations.find(
-									(item) => item.slug === slug,
-								);
-								if (!selected) return;
-								setLocationName(selected.name);
-								setLocationSlug(selected.slug);
-							}}
-							className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none transition focus:border-white/35"
-						>
-							<option value="">Select a previously used location</option>
-							{existingLocations.map((location) => (
-								<option key={location.slug} value={location.slug}>
-									{location.name} ({location.slug})
-								</option>
-							))}
-						</select>
-					</div>
-				) : null}
-
-				<div className="grid gap-4 md:grid-cols-2">
-					<div className="space-y-1.5">
-						<label className="text-sm text-neutral-300" htmlFor="locationName">
-							Location name *
-						</label>
-						<input
-							id="locationName"
-							required
-							value={locationName}
-							onChange={(event) => setLocationName(event.target.value)}
-							className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none transition focus:border-white/35"
-							placeholder="Toronto, ON"
-						/>
-					</div>
-					<div className="space-y-1.5">
-						<label className="text-sm text-neutral-300" htmlFor="locationSlug">
-							Location slug (optional, auto-generated if blank)
-						</label>
-						<input
-							id="locationSlug"
-							value={locationSlug}
-							onChange={(event) => setLocationSlug(event.target.value)}
-							className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none transition focus:border-white/35"
-							placeholder="toronto-on"
-						/>
-					</div>
-				</div>
-
-				<div className="space-y-2">
-					<label
-						htmlFor="files"
-						className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-white/20 bg-black/20 px-4 py-4 text-sm text-neutral-300 transition hover:border-white/35 hover:text-white"
-					>
-						<Upload className="size-4" />
-						<span>Select JPEG files</span>
-					</label>
-					<input
-						id="files"
-						type="file"
-						accept=".jpg,.jpeg,image/jpeg"
-						multiple
-						required
-						onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
-						className="hidden"
-					/>
-					<p className="text-xs text-neutral-400">{selectedFilesLabel}</p>
-					<p className="text-xs text-neutral-500">
-						Batch uploads apply the same location + slug to every selected file.
-					</p>
-				</div>
-
-				<button
-					type="submit"
-					disabled={uploading || files.length === 0}
-					className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
-				>
-					{uploading ? <Loader2 className="size-4 animate-spin" /> : null}
-					{uploading ? "Uploading..." : "Upload photos"}
-				</button>
-
-				{uploading ? (
-					<p className="text-sm text-neutral-300">
-						Progress: {uploadProgress}%
-					</p>
-				) : null}
-			</form>
-
-			{results.length > 0 ? (
-				<section className="space-y-2 rounded-2xl border border-white/10 bg-white/3 p-5">
-					<h2 className="font-serif text-2xl text-white">
-						Latest upload results
-					</h2>
-					<ul className="space-y-1.5">
-						{results.map((result) => (
-							<li
-								key={`${result.fileName}-${result.message}`}
-								className={`text-sm ${result.ok ? "text-emerald-300" : "text-red-300"}`}
-							>
-								{result.fileName}: {result.message}
-							</li>
-						))}
-					</ul>
-				</section>
-			) : null}
-		</main>
-	);
+	return <EntranceMain className="pg adm-page">{content}</EntranceMain>;
 }

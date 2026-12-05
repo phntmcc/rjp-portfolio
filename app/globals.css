@@ -1,70 +1,5052 @@
 @import "tailwindcss";
 
+/* Registered so the page tint can transition as a colour, and every surface
+   that reads it (body, translucent navs) eases in lockstep. */
+@property --page-bg {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #f6f4ef;
+}
+
 :root {
-	--background: #0a0a0a;
-	--foreground: #ededed;
+	color-scheme: light;
+	--ground: #f6f4ef;
+	--surface: #ffffff;
+	--subtle: #efece6;
+	--line: #e4e0d8;
+	--line-strong: #d4cfc5;
+	--ink: #141414;
+	--ink-muted: #57544f;
+	/* 5.0:1 on ground, 5.4:1 on surface, 4.7:1 on subtle. */
+	--ink-faint: #6c6862;
 	--accent: #10b981;
+	/* Accent-coloured text: 5.0:1 on ground. */
+	--accent-ink: #047857;
+	/* The "available" signal stays green even when a case study recolours
+	   --accent to its brand. */
+	--live: #16a34a;
+	/* The sliding hover pill behind nav-style rows, and its pressed fill. */
+	--pill: rgb(20 20 20 / 0.06);
+	--pill-strong: rgb(20 20 20 / 0.1);
+	/* Frosted surfaces: the ground at 72% under a blur, edged by a hairline. */
+	--nav-frost: rgb(246 244 239 / 0.8);
+	--panel-frost: rgb(246 244 239 / 0.86);
+	--hairline: rgb(20 20 20 / 0.07);
+	/* The portrait pill's ground. */
+	--emerald-deep: #064e3b;
 	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+	/* A soft overshoot for the hero pill's width. */
+	--ease-pill: cubic-bezier(0.3, 1.22, 0.5, 1);
+	/* The nav mark and Menu button travelling into the pill. */
+	--ease-dock: cubic-bezier(0.65, 0, 0.25, 1);
+	/* A light spring (~10% overshoot) for pops and flourishes. */
+	--ease-spring: linear(
+		0,
+		0.013 0.6%,
+		0.05 1.2%,
+		0.2 2.6%,
+		0.43 4.4%,
+		0.69 6.6%,
+		0.87 8.6%,
+		1.01 11.2%,
+		1.08 13.6%,
+		1.1 15.8%,
+		1.09 18.6%,
+		1.05 22.4%,
+		1 28%,
+		0.985 33.8%,
+		0.99 42%,
+		1.002 56%,
+		1
+	);
+	--page-bg: var(--ground);
+	/* The fixed nav (20px margin + the row); content clears it. */
+	--nav-offset: 88px;
+	transition: --page-bg 0.6s var(--ease-out-quint);
+}
+
+@media (max-width: 767px) {
+	:root {
+		--nav-offset: 76px;
+	}
 }
 
 @theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
+	--color-ground: var(--ground);
+	--color-surface: var(--surface);
+	--color-subtle: var(--subtle);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+	--color-ink: var(--ink);
+	--color-ink-muted: var(--ink-muted);
+	--color-ink-faint: var(--ink-faint);
 	--color-accent: var(--accent);
-	--font-sans: var(--font-geist-sans), system-ui, sans-serif;
+	--color-accent-ink: var(--accent-ink);
+	--color-live: var(--live);
+	--color-page: var(--page-bg);
+	--color-emerald-deep: var(--emerald-deep);
+	--shadow-card:
+		0 1px 2px rgb(20 20 20 / 0.04), 0 10px 30px -14px rgb(20 20 20 / 0.12);
+	--shadow-card-hover:
+		0 1px 2px rgb(20 20 20 / 0.05), 0 18px 40px -16px rgb(20 20 20 / 0.18);
+	--shadow-float:
+		0 1px 2px rgb(20 20 20 / 0.05), 0 12px 32px -12px rgb(20 20 20 / 0.16);
+	--font-sans: var(--font-instrument), system-ui, sans-serif;
 	--font-mono: var(--font-geist-mono), ui-monospace, monospace;
-	--font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+	--font-display:
+		var(--font-bricolage), var(--font-instrument), system-ui, sans-serif;
+	/* Legacy pages still ask for "serif"; they get the display face too. */
+	--font-serif: var(--font-display);
+	--ease-quint: var(--ease-out-quint);
+
+	/* Display scale. */
+	--text-hero: clamp(44px, 6.4vw, 96px);
+	--text-hero--line-height: 1;
+	--text-hero--letter-spacing: -0.04em;
+	--text-section: clamp(32px, 3.6vw, 52px);
+	--text-section--line-height: 1.04;
+	--text-section--letter-spacing: -0.035em;
+	--text-project: clamp(28px, 2.6vw, 40px);
+	--text-project--line-height: 1.08;
+	--text-project--letter-spacing: -0.03em;
+	--text-lede: clamp(24px, 2.2vw, 32px);
+	--text-lede--line-height: 1.25;
+	--text-lede--letter-spacing: -0.02em;
+	--text-title: clamp(22px, 1.9vw, 28px);
+	--text-title--line-height: 1.2;
+	--text-title--letter-spacing: -0.02em;
+
+	/* Running text: 17px on phones, 19px from md. */
+	--text-body: 17px;
+	--text-body--line-height: 1.6;
+	--text-small: 15px;
+	--text-small--line-height: 1.55;
+	--text-meta: 14px;
+	--text-meta--line-height: 1.45;
+	--text-fine: 13px;
+	--text-fine--line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+	:root {
+		--text-body: 19px;
+	}
 }
 
 body {
-	background: var(--background);
-	color: var(--foreground);
+	background-color: var(--page-bg);
+	color: var(--ink);
 	font-family: var(--font-sans);
+	font-feature-settings: "kern";
+}
+
+h1,
+h2,
+h3,
+h4 {
+	text-wrap: balance;
+}
+
+p,
+li,
+blockquote,
+figcaption {
+	text-wrap: pretty;
+}
+
+::selection {
+	background-color: rgb(20 20 20 / 0.12);
+	color: var(--ink);
+}
+
+/* Case studies select in their own brand tint. */
+.case-study-page ::selection {
+	background-color: color-mix(in oklab, var(--accent) 24%, transparent);
+	color: var(--ink);
 }
 
 html {
 	scrollbar-gutter: stable;
 }
 
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Display voice: Bricolage Grotesque, semibold, tight, optical size on. In
+   the components layer so size tokens and utilities can still override the
+   weight and tracking. */
+@layer components {
+	.font-display {
+		font-family: var(--font-display);
+		font-weight: 650;
+		font-optical-sizing: auto;
+		letter-spacing: -0.03em;
+	}
+}
+
+/* Lenis. Kept inline rather than imported so the stylesheet has no package
+   resolution to break. */
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+	overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+	overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+	pointer-events: none;
+}
+
+html[data-scroll-locked] {
+	overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------
+   View transitions
+   ------------------------------------------------------------------------- */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.38s;
+	animation-timing-function: var(--ease-out-quint);
+}
+
+::view-transition-group(*) {
+	animation-duration: 0.55s;
+	animation-timing-function: var(--ease-out-quint);
+}
+
+/* The home card shows a crop and the case study the full cover, so the
+   pair crossfades while the group morphs between their boxes. */
+::view-transition-group(*.cover) {
+	overflow: clip;
+	border-radius: 18px;
+}
+
+::view-transition-old(*.cover),
+::view-transition-new(*.cover) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top center;
+}
+
+::view-transition-old(*.cover) {
+	animation: vt-fade-out 0.3s ease-out both;
+}
+
+::view-transition-new(*.cover) {
+	animation: vt-fade-in 0.4s var(--ease-out-quint) both;
+}
+
+/* The home card's pastel ground grows into the case-study stage. Both are
+   flat colour, so they stretch to the morphing box and simply crossfade
+   (which lets the stage's dome cut fade in). */
+::view-transition-old(*.stage),
+::view-transition-new(*.stage) {
+	width: 100%;
+	height: 100%;
+	object-fit: fill;
+}
+
+::view-transition-old(*.stage) {
+	animation: vt-fade-out 0.4s ease-out both;
+}
+
+::view-transition-new(*.stage) {
+	animation: vt-fade-in 0.4s var(--ease-out-quint) both;
+}
+
+/* The nav only takes its transition name while a transition runs. A named
+   element is a backdrop root, so a permanent name stops the frosted pill
+   from blurring the page behind it. */
+html[data-vt-active] .site-header {
+	view-transition-name: site-nav;
+}
+
+/* Unscaled, centred nav snapshots with a quick handover avoid stretched,
+   ghosted labels if its contents change between pages. Lifted above every
+   other layer: the morphing stage comes later in the page, so it would
+   otherwise paint over the nav until the transition ends. */
+::view-transition-group(site-nav) {
+	z-index: 10;
+	animation-duration: 0.4s;
+}
+
+/* Only the card that morphs keeps its names; every other stage and cover on
+   either page fades with the page instead of being lifted above it. */
+html[data-vt-active] [data-vt-mute] {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat the inline names. */
+	view-transition-name: none !important;
+}
+
+/* Closing back into a card, its title fades in over the landing panel. */
+html[data-vt-active] [data-vt-title] {
+	view-transition-name: card-title;
+}
+
+::view-transition-new(card-title) {
+	animation: vt-fade-in 0.3s ease-out 0.24s both;
+}
+
+/* Closing, the old page's copy clears out before the panel has shrunk far,
+   so its big title never ghosts over the cards it lands among. */
+html[data-vt-closing]::view-transition-old(root) {
+	animation: vt-fade-out 0.14s ease-out both;
+}
+
+/* ...and the shrinking panel holds solid while it does, rather than letting
+   the old copy show through its crossfade. */
+html[data-vt-closing]::view-transition-old(*.stage) {
+	animation: vt-fade-out 0.4s cubic-bezier(0.55, 0, 0.8, 0.2) both;
+}
+
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+	width: 100%;
+	height: 100%;
+	object-fit: none;
+	object-position: 50% 50%;
+}
+
+::view-transition-old(site-nav) {
+	animation: vt-fade-out 0.14s ease-out both;
+}
+
+::view-transition-new(site-nav) {
+	animation: vt-fade-in 0.28s var(--ease-out-quint) 0.08s both;
+}
+
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Page transitions (transition-routing.ts)
+   Every route that isn't a card morph. The page (never the nav, which lives
+   outside #page-content) sinks a little, softly scales back and fades; the
+   next route commits under it once it has mostly gone, waits a moment for
+   the images in its first viewport, then fades up while its own entrance
+   plays (data-entrance on its <main>). Transform and opacity only.
+   ------------------------------------------------------------------------- */
+
+html[data-route="exit"] #page-content {
+	transform-origin: 50% var(--route-origin, 50vh);
+	animation: route-exit 0.28s cubic-bezier(0.4, 0, 0.75, 0.25) both;
+	pointer-events: none;
+}
+
+@keyframes route-exit {
+	to {
+		opacity: 0;
+		translate: 0 18px;
+		scale: 0.985;
+	}
+}
+
+/* Going back, the page drops away the other way. */
+html[data-route="exit"][data-route-direction="backward"] #page-content {
+	animation-name: route-exit-back;
+}
+
+@keyframes route-exit-back {
+	to {
+		opacity: 0;
+		translate: 0 -12px;
+		scale: 0.985;
+	}
+}
+
+html[data-route="enter"] #page-content {
+	animation:
+		route-enter-fade 0.32s ease-out both,
+		route-enter-rise 0.7s var(--ease-out-quint) both;
+}
+
+@keyframes route-enter-fade {
+	from {
+		opacity: 0.001;
+	}
+}
+
+@keyframes route-enter-rise {
+	from {
+		translate: 0 10px;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Page entrances (shared)
+   Each page plays its own entrance from first paint. Brought in by a
+   transition, <main data-entrance="waiting"> holds every beat paused (so
+   nothing plays while it is hidden or being captured) until it is released.
+   A fresh load starts a beat late (data-direct), like the case studies.
+   Beats time themselves off --enter-base.
+   ------------------------------------------------------------------------- */
+
+main:not(.case-study-page)[data-entrance] {
+	--enter-base: 0s;
+}
+
+main:not(.case-study-page)[data-entrance][data-direct] {
+	--enter-base: 0.2s;
+}
+
+/* Back to a spot well down the page: the hero is out of sight, so whatever
+   is on screen shouldn't wait for it. Everything runs a beat ahead (the
+   opener's lines are already done by the time anyone scrolls up to them). */
+main:not(.case-study-page)[data-entrance][data-restored] {
+	--enter-base: -0.3s;
+}
+
+html main[data-entrance="waiting"]:not(.case-study-page) :where(*),
+html main[data-entrance="waiting"]:not(.case-study-page) :where(*)::before,
+html main[data-entrance="waiting"]:not(.case-study-page) :where(*)::after {
+	/* biome-ignore lint/complexity/noImportantStyles: holds every beat, whatever its shorthand. */
+	animation-play-state: paused !important;
+}
+
+/* Supporting lines: a soft rise out of a blur. */
+.enter-soft {
+	animation: enter-soft 0.7s var(--ease-out-quint) backwards;
+	animation-delay: calc(var(--enter-base, 0s) + 0.1s + var(--i, 0) * 70ms);
+}
+
+@keyframes enter-soft {
+	from {
+		opacity: 0.001;
+		translate: 0 14px;
+		filter: blur(6px);
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Entrance reveal (home + shared)
+   ------------------------------------------------------------------------- */
+
+/* Entrances start at opacity 0.001, not 0: invisible (below one 8-bit step),
+   but the browser counts it as painted, so LCP lands at first paint instead of
+   after the entrance. Keep new entrance start states at 0.001. */
+
+[data-reveal="pending"] {
+	opacity: 0.001;
+	transform: translateY(12px);
+}
+
+[data-reveal="shown"] {
+	--reveal-at: calc(var(--reveal-delay, 0s) + var(--reveal-enter, 0s));
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.6s var(--ease-out-quint) var(--reveal-at),
+		transform 0.6s var(--ease-out-quint) var(--reveal-at);
+}
+
+[data-reveal="instant"] {
+	opacity: 1;
+	transform: none;
+}
+
+/* -------------------------------------------------------------------------
+   Text roll: the label slides up, an identical copy rises in behind it.
+   ------------------------------------------------------------------------- */
+
+.text-roll {
+	position: relative;
+	display: inline-flex;
+	overflow: hidden;
+	vertical-align: top;
+}
+
+.text-roll > span {
+	display: block;
+	transition: transform 0.3s var(--ease-out-quint);
+}
+
+.text-roll > span + span {
+	position: absolute;
+	inset: 0;
+	transform: translateY(100%);
+}
+
+.roll-trigger:hover .text-roll > span,
+.roll-trigger:focus-visible .text-roll > span {
+	transform: translateY(-100%);
+}
+
+.roll-trigger:hover .text-roll > span + span,
+.roll-trigger:focus-visible .text-roll > span + span {
+	transform: translateY(0);
+}
+
+.nudge-arrow {
+	display: inline-block;
+	transition: transform 0.35s var(--ease-out-quint);
+}
+
+.roll-trigger:hover .nudge-arrow,
+.roll-trigger:focus-visible .nudge-arrow {
+	transform: translateX(4px);
+}
+
+.roll-trigger:hover .nudge-arrow-diag,
+.roll-trigger:focus-visible .nudge-arrow-diag {
+	transform: translate(3px, -3px);
+}
+
+/* -------------------------------------------------------------------------
+   Frosted surfaces: the scrolled nav row, the quick menu and the contact card
+   ------------------------------------------------------------------------- */
+
+.frost {
+	background: var(--nav-frost);
+	-webkit-backdrop-filter: blur(20px) saturate(1.7);
+	backdrop-filter: blur(20px) saturate(1.7);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 18px 50px -24px rgb(20 20 20 / 0.22);
+}
+
+/* Panels over busy content sit a little denser than the nav row. */
+.quick-menu-panel.frost,
+.contact-modal-card.frost {
+	background: var(--panel-frost);
+}
+
+/* -------------------------------------------------------------------------
+   Nav items: the one link style (nav, quick menu, contact links, footer)
+   ------------------------------------------------------------------------- */
+
+.nav-item {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	margin: 0 5px;
+	padding: 6px 20px;
+	border-radius: 24px;
+	color: var(--ink-muted);
+	font-size: clamp(0.875rem, 0.7985rem + 0.3265vw, 1.125rem);
+	font-weight: 400;
+	line-height: 1.5;
+	white-space: nowrap;
+	transition: all 0.2s ease-in-out;
+}
+
+.nav-item:hover,
+.nav-item[aria-current="page"],
+.nav-item[data-pill-rest] {
+	color: var(--ink);
+}
+
+.nav-item:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+	color: var(--ink);
+}
+
+/* A standalone pill (Copy, Say hi): always filled, never part of a row. */
+.nav-item-solid {
+	margin: 0;
+	background: var(--pill);
+	color: var(--ink);
+}
+
+.nav-item-solid:hover {
+	background: var(--pill-strong);
+}
+
+@media (max-width: 767px) {
+	.nav-item {
+		margin: 0 3px;
+		padding: 6px 10px;
+	}
+}
+
+/* The soft pill that slides behind a row's items (useSlidingPill). */
+.slide-pill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 0;
+	width: 0;
+	height: 0;
+	border-radius: 24px;
+	background: var(--pill);
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		transform 0.32s var(--ease-snappy),
+		width 0.32s var(--ease-snappy),
+		height 0.32s var(--ease-snappy),
+		opacity 0.2s ease-out;
+}
+
+/* Keycaps: a square chip with an inset hairline, like the "/" in the nav. */
+.kbd {
+	display: inline-grid;
+	place-items: center;
+	flex-shrink: 0;
+	min-width: 24px;
+	height: 24px;
+	padding: 0 6px;
+	border-radius: 6px;
+	box-shadow: inset 0 0 0 2px rgb(20 20 20 / 0.12);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1;
+}
+
+/* -------------------------------------------------------------------------
+   Site nav
+   ------------------------------------------------------------------------- */
+
+.site-header {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 60;
+	padding-inline: 16px;
+	pointer-events: none;
+}
+
+.site-header-row {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	margin-top: 20px;
+}
+
+/* Only the visible parts take the pointer; the full-width row lets clicks
+   through to the page. */
+.site-header-mark,
+.site-header-menu,
+.nav-row {
+	pointer-events: auto;
+}
+
+/* The RP mark sits apart far left, the Menu button far right, both centred
+   on the row. Docked (scrolled, desktop), JS translates them into the slots
+   that ease open at either end of the pill. */
+.site-header-mark,
+.site-header-menu {
+	position: absolute;
+	inset-block: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	transition: transform 0.42s var(--ease-dock);
+}
+
+.site-header-mark {
+	left: 0;
+}
+
+.site-header-menu {
+	right: 0;
+}
+
+.nav-slot {
+	flex-shrink: 0;
+	align-self: stretch;
+	width: 0;
+	transition: width 0.42s var(--ease-dock);
+}
+
+[data-docked] .nav-slot {
+	width: 54px;
+}
+
+.menu-trigger {
+	margin: 0;
+	padding: 6px 14px 6px 20px;
+	transition:
+		padding 0.42s var(--ease-dock),
+		color 0.2s ease-in-out,
+		background-color 0.2s ease-in-out;
+}
+
+/* At the top it carries its own hover pill; docked, the row's pill slides to it. */
+.menu-trigger:not([data-pill-item]):hover,
+.menu-trigger:not([data-pill-item]):focus-visible {
+	background: var(--pill);
+}
+
+.menu-trigger-label {
+	display: inline-block;
+	max-width: 4em;
+	overflow: hidden;
+	transition:
+		max-width 0.42s var(--ease-dock),
+		opacity 0.25s ease-out;
+}
+
+.menu-trigger-kbd {
+	margin-left: 10px;
+	transition: margin 0.42s var(--ease-dock);
+}
+
+[data-docked] .menu-trigger {
+	padding: 6px 10px;
+}
+
+[data-docked] .menu-trigger-label {
+	max-width: 0;
+	opacity: 0;
+}
+
+[data-docked] .menu-trigger-kbd {
+	margin-left: 0;
+}
+
+/* "Press / anytime", under the button on hover or focus. */
+.menu-hint {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 12px;
+	border-radius: 14px;
+	background: var(--panel-frost);
+	-webkit-backdrop-filter: blur(20px) saturate(1.7);
+	backdrop-filter: blur(20px) saturate(1.7);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 12px 30px -16px rgb(20 20 20 / 0.25);
+	color: var(--ink-muted);
+	font-size: 14px;
+	line-height: 1.4;
+	white-space: nowrap;
+	opacity: 0;
+	translate: 0 -4px;
+	pointer-events: none;
+	transition:
+		opacity 0.18s ease-out,
+		translate 0.25s var(--ease-snappy);
+}
+
+.menu-hint .kbd {
+	min-width: 20px;
+	height: 20px;
+	font-size: 11px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.site-header-menu:hover .menu-hint,
+	.site-header-menu:has(:focus-visible) .menu-hint {
+		opacity: 1;
+		translate: none;
+		transition-delay: 0.35s;
+	}
+}
+
+.site-header-nav {
+	display: flex;
+	justify-content: center;
+	width: 100%;
+	max-width: 1600px;
+}
+
+.nav-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 10px;
+	border-radius: 50px;
+	background: transparent;
+	box-shadow:
+		0 0 0 1px transparent,
+		0 18px 50px -24px transparent;
+	transition: all 0.2s linear;
+}
+
+/* Case studies: reading progress along the pill's bottom inner edge. */
+.nav-progress {
+	position: absolute;
+	right: 28px;
+	bottom: 3px;
+	left: 28px;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--accent);
+	opacity: 0;
+	pointer-events: none;
+	scale: 0 1;
+	transform-origin: left center;
+	transition: opacity 0.3s ease-out;
+}
+
+.nav-row[data-blurred] .nav-progress {
+	opacity: 1;
+}
+
+/* Parked: a part-filled line under the links reads like an active-tab
+   underline. The section rail (and "On this page" in the quick menu) does
+   the wayfinding instead. */
+.nav-progress {
+	display: none;
+}
+
+.nav-row[data-blurred] {
+	background: var(--nav-frost);
+	-webkit-backdrop-filter: blur(20px) saturate(1.7);
+	backdrop-filter: blur(20px) saturate(1.7);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 18px 50px -24px rgb(20 20 20 / 0.18);
+}
+
+/* Phones: no Menu button, and the row clears the mark rather than
+   centring under it. */
+@media (max-width: 767px) {
+	.site-header {
+		padding-inline: 12px;
+	}
+
+	.site-header-menu {
+		display: none;
+	}
+
+	.site-header-nav {
+		padding-left: 40px;
+	}
+
+	.site-header-nav > .nav-row {
+		margin-left: auto;
+		margin-right: auto;
+		padding: 8px;
+	}
+}
+
+.nav-mark-glyph {
+	transition: transform 0.4s var(--ease-spring);
+}
+
+.nav-mark:hover .nav-mark-glyph,
+.nav-mark:focus-visible .nav-mark-glyph {
+	transform: rotate(-12deg) scale(1.08);
+}
+
+.nav-mark:active .nav-mark-glyph {
+	transform: rotate(-12deg) scale(0.94);
+}
+
+/* The RP mark in the nav gives a small nod as each page lands. */
+html[data-route="enter"] .nav-mark-glyph {
+	animation: mark-nod 0.75s var(--ease-spring) 0.05s both;
+}
+
+@keyframes mark-nod {
+	from {
+		rotate: -24deg;
+		scale: 0.82;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Opening loader (opening-loader.tsx)
+   The first page of a browser session only: an inline script in <head> sets
+   html[data-loader="on"] before first paint. On the page ground the RP mark
+   assembles (its two strokes slide together along their slant while the
+   mark gives the nav's nod), fills with the accent from the foot up, then
+   flies into the nav mark's place as the ground fades and the page's own
+   entrance plays. It lands at 1.1s, the exact frame the nav mark comes back.
+   Every beat is CSS on one clock, so it clears itself without JavaScript
+   (landing on the nav mark's CSS position); once hydrated, JS steers the
+   flight onto the measured rect (--rp-dx/dy/scale) and retires it
+   (data-loader="done"). Never takes the pointer. Transform, opacity and
+   clip-path only.
+   ------------------------------------------------------------------------- */
+
+.rp-loader {
+	display: none;
+}
+
+html[data-loader="on"] .rp-loader {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	display: block;
+	container-type: size;
+	pointer-events: none;
+	animation: rp-loader-off 1.1s linear forwards;
+}
+
+@keyframes rp-loader-off {
+	to {
+		visibility: hidden;
+	}
+}
+
+.rp-loader-ground {
+	position: absolute;
+	inset: 0;
+	background: var(--page-bg);
+	animation: rp-loader-ground 0.34s cubic-bezier(0.33, 0, 0.2, 1) 0.58s forwards;
+}
+
+@keyframes rp-loader-ground {
+	to {
+		opacity: 0;
+	}
+}
+
+/* Centred, untransformed (JS measures it). Where the nav mark sits by CSS:
+   16px in plus half of the 44px link's spare room, mid-row. JS corrects it
+   to the measured rect (fonts settle the row height; docked, it moves). */
+.rp-loader-slot {
+	--rp-size: 80px;
+	--rp-to-x: 24px;
+	--rp-to-y: 35px;
+	/* The nav mark's 28px over --rp-size. */
+	--rp-scale: 0.35;
+	--rp-dx: calc(var(--rp-to-x) - 50cqw + var(--rp-size) / 2);
+	--rp-dy: calc(var(--rp-to-y) - 50cqh + var(--rp-size) / 2);
+	position: absolute;
+	top: calc(50% - var(--rp-size) / 2);
+	left: calc(50% - var(--rp-size) / 2);
+	width: var(--rp-size);
+	height: var(--rp-size);
+}
+
+@media (max-width: 767px) {
+	.rp-loader-slot {
+		--rp-size: 60px;
+		--rp-to-x: 22px;
+		--rp-to-y: 32.5px;
+		/* 24px over 60px. */
+		--rp-scale: 0.4;
+	}
+}
+
+@media (min-width: 1920px) {
+	.rp-loader-slot {
+		--rp-size: 96px;
+		--rp-scale: 0.291667;
+	}
+}
+
+/* The flight: the rise leads the sweep, so it arcs up into the corner. */
+.rp-loader-fly-y,
+.rp-loader-fly-x,
+.rp-loader-nod {
+	width: 100%;
+	height: 100%;
+}
+
+.rp-loader-fly-y {
+	animation: rp-loader-fly-y 0.52s cubic-bezier(0.5, 0, 0.12, 1) 0.58s forwards;
+}
+
+.rp-loader-fly-x {
+	transform-origin: 0 0;
+	animation: rp-loader-fly-x 0.52s var(--ease-dock) 0.58s forwards;
+}
+
+@keyframes rp-loader-fly-y {
+	to {
+		transform: translateY(var(--rp-dy));
+	}
+}
+
+@keyframes rp-loader-fly-x {
+	to {
+		transform: translateX(var(--rp-dx)) scale(var(--rp-scale));
+	}
+}
+
+/* The nav's own nod (mark-nod), as the strokes meet. */
+.rp-loader-nod {
+	position: relative;
+	animation: rp-loader-nod 0.7s var(--ease-spring) 0.04s backwards;
+}
+
+@keyframes rp-loader-nod {
+	from {
+		transform: rotate(-16deg) scale(0.84);
+	}
+}
+
+.rp-loader-ink,
+.rp-loader-accent {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.rp-loader-ink {
+	color: var(--ink);
+}
+
+/* The accent fills the mark from its foot up as it locks. */
+.rp-loader-accent {
+	color: var(--rp-accent, var(--accent));
+	clip-path: inset(100% 0 0 0);
+	animation: rp-loader-fill 0.26s cubic-bezier(0.6, 0, 0.2, 1) 0.34s forwards;
+}
+
+@keyframes rp-loader-fill {
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+/* The two strokes slide in along the mark's slant and meet. */
+.rp-loader-piece {
+	transform-box: fill-box;
+	animation: rp-loader-piece-a 0.46s var(--ease-out-quint) 0.04s backwards;
+}
+
+.rp-loader-piece + .rp-loader-piece {
+	animation-name: rp-loader-piece-b;
+	animation-delay: 0.1s;
+}
+
+@keyframes rp-loader-piece-a {
+	from {
+		opacity: 0;
+		transform: translate(-1.5px, -6px);
+	}
+
+	40% {
+		opacity: 1;
+	}
+}
+
+@keyframes rp-loader-piece-b {
+	from {
+		opacity: 0;
+		transform: translate(1.5px, 6px);
+	}
+
+	40% {
+		opacity: 1;
+	}
+}
+
+/* The nav mark stays hidden until the loader lands in its place. :where()
+   keeps this under the route nod. */
+:where(html[data-loader="on"]) .site-header-mark .nav-mark {
+	animation: rp-loader-hold 1.1s linear;
+}
+
+@keyframes rp-loader-hold {
+	from,
+	to {
+		opacity: 0;
+	}
+}
+
+/* The page's entrance starts as the ground fades, instead of from first
+   paint (+0.4s on its usual fresh-load offset). */
+html[data-loader="on"] main:not(.case-study-page)[data-entrance][data-direct] {
+	--enter-base: 0.6s;
+}
+
+html[data-loader="on"] .case-study-page[data-direct] {
+	--enter-base: 0.72s;
+}
+
+/* -------------------------------------------------------------------------
+   Quick menu: a frosted panel that drops from the nav
+   ------------------------------------------------------------------------- */
+
+.quick-menu {
+	position: fixed;
+	inset: 0;
+	z-index: 70;
+	visibility: hidden;
+	transition: visibility 0s linear 0.2s;
+}
+
+.quick-menu[data-open] {
+	visibility: visible;
+	transition: none;
+}
+
+.quick-menu-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgb(20 20 20 / 0.12);
+	opacity: 0;
+	transition: opacity 0.2s ease-out;
+}
+
+.quick-menu[data-open] .quick-menu-backdrop {
+	opacity: 1;
+}
+
+.quick-menu-frame {
+	position: absolute;
+	inset-inline: 0;
+	top: calc(var(--nav-offset) + 4px);
+	display: flex;
+	justify-content: center;
+	padding-inline: 16px;
+	pointer-events: none;
+}
+
+.quick-menu-panel {
+	position: relative;
+	width: min(100%, 400px);
+	max-height: calc(100svh - var(--nav-offset) - 24px);
+	overflow-y: auto;
+	padding: 10px;
+	border-radius: 28px;
+	pointer-events: auto;
+	opacity: 0;
+	transform: translateY(-8px) scale(0.97);
+	transform-origin: 50% 0;
+	transition:
+		opacity 0.18s var(--ease-snappy),
+		transform 0.18s var(--ease-snappy);
+}
+
+.quick-menu[data-open] .quick-menu-panel {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.2s var(--ease-snappy),
+		transform 0.4s var(--ease-spring);
+}
+
+.quick-menu-group + .quick-menu-group {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--hairline);
+}
+
+/* "On this page" only where the section rail isn't shown. */
+@media (min-width: 1280px) {
+	.quick-menu-onpage {
+		display: none;
+	}
+}
+
+.quick-menu-row {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 7px 8px 7px 20px;
+	border-radius: 24px;
+	color: var(--ink-muted);
+	font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.125rem);
+	line-height: 1.5;
+	outline: none;
+	transition: color 0.2s ease-in-out;
+}
+
+/* Pointer and keyboard share one highlight: the pointer moves focus. */
+.quick-menu-row:focus,
+.quick-menu-row[aria-current="page"] {
+	color: var(--ink);
+}
+
+@media (pointer: coarse) {
+	.quick-menu-kbd {
+		display: none;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Contact modal
+   ------------------------------------------------------------------------- */
+
+.contact-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	visibility: hidden;
+	transition: visibility 0s linear 0.24s;
+}
+
+.contact-modal[data-open] {
+	visibility: visible;
+	transition: none;
+}
+
+.contact-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgb(20 20 20 / 0.2);
+	opacity: 0;
+	transition: opacity 0.22s ease-out;
+}
+
+.contact-modal[data-open] .contact-modal-backdrop {
+	opacity: 1;
+}
+
+.contact-modal-frame {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: 16px;
+	pointer-events: none;
+}
+
+.contact-modal-card {
+	position: relative;
+	width: min(100%, 600px);
+	max-height: calc(100svh - 32px);
+	overflow-y: auto;
+	padding: 28px 24px;
+	border-radius: 28px;
+	pointer-events: auto;
+	opacity: 0;
+	transform: translateY(12px) scale(0.97);
+	transition:
+		opacity 0.18s var(--ease-snappy),
+		transform 0.22s var(--ease-snappy);
+}
+
+.contact-modal[data-open] .contact-modal-card {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 0.2s var(--ease-snappy),
+		transform 0.45s var(--ease-spring);
+}
+
+@media (min-width: 768px) {
+	.contact-modal-card {
+		padding: 48px;
+		border-radius: 32px;
+	}
+}
+
+.copy-btn-idle,
+.copy-btn-done {
+	transition:
+		opacity 0.2s var(--ease-snappy),
+		transform 0.25s var(--ease-snappy);
+}
+
+.copy-btn-done {
+	opacity: 0;
+	transform: translateY(100%);
+}
+
+.copy-btn[data-copied] .copy-btn-idle {
+	opacity: 0;
+	transform: translateY(-100%);
+}
+
+.copy-btn[data-copied] .copy-btn-done {
+	opacity: 1;
+	transform: none;
+}
+
+/* -------------------------------------------------------------------------
+   Home and /projects: full-bleed layouts with their own containers
+   ------------------------------------------------------------------------- */
+
+#page-content:has(> .home-page),
+#page-content:has(> .case-study-page) {
+	max-width: none;
+	padding-inline: 0;
+	padding-top: 0;
+}
+
+.home-page {
+	overflow-x: clip;
+}
+
+/* Display words rise one after another, each out of its own mask (as the
+   case-study titles do): the word starts a line low and clipped by the same
+   amount, so its visible edge stays on the line while it climbs. The clip
+   runs wide on three sides for ascenders and overhangs, and only applies
+   while it plays (backwards fill), so nothing stays clipped. */
+.hero-word {
+	display: inline-block;
+	transform-origin: 0 100%;
+	animation: hero-word-rise 0.75s var(--ease-snappy) backwards;
+	animation-delay: calc(var(--enter-base, 0s) + 0.04s + var(--i, 0) * 55ms);
+}
+
+@keyframes hero-word-rise {
+	from {
+		translate: 0 1.08em;
+		rotate: 4deg;
+		clip-path: inset(-0.5em -0.3em 1.08em -0.3em);
+	}
+	to {
+		translate: 0 0;
+		rotate: 0deg;
+		clip-path: inset(-0.5em -0.3em -0.3em -0.3em);
+	}
+}
+
+@keyframes hero-word-in {
+	from {
+		opacity: 0.001;
+		transform: translateY(0.3em) rotate(2deg);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.hero-title {
+	font-size: clamp(56px, 8.5vw, 168px);
+	font-weight: 750;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	text-align: center;
+}
+
+/* Each line is its own centred block, so decorations can hang off it. */
+.hero-line {
+	position: relative;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+}
+
+/* Reduced motion swaps the cycling pill for the plain sentence. */
+.hero-swap-static {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-swap-live {
+		display: none;
+	}
+
+	.hero-swap-static {
+		display: inline;
+	}
+}
+
+.hero-sub {
+	font-size: clamp(18px, 1.2vw, 22px);
+	line-height: 1.5;
+}
+
+/* The star and the RP mark: pop in after the words, then twinkle. */
+.hero-star,
+.hero-mark {
+	position: absolute;
+	display: block;
+	animation: hero-deco-pop 0.7s var(--ease-spring) both;
+	pointer-events: none;
+}
+
+.hero-star {
+	top: -2rem;
+	right: -5.5rem;
+	width: clamp(64px, 0.62em, 112px);
+	aspect-ratio: 1;
+	animation-delay: calc(var(--enter-base, 0s) + 0.42s);
+}
+
+.hero-mark {
+	bottom: -0.5rem;
+	left: -8rem;
+	width: clamp(60px, 0.55em, 100px);
+	aspect-ratio: 1;
+	animation-delay: calc(var(--enter-base, 0s) + 0.52s);
+}
+
+.hero-star-glyph,
+.hero-mark-glyph {
+	display: block;
+	animation: hero-twinkle 4.2s ease-in-out 1.6s infinite alternate;
+}
+
+.hero-mark-glyph {
+	rotate: -12deg;
+	animation-duration: 5.4s;
+	animation-direction: alternate-reverse;
+}
+
+@keyframes hero-deco-pop {
+	from {
+		opacity: 0.001;
+		transform: scale(0.2) rotate(-40deg);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes hero-twinkle {
+	0% {
+		transform: scale(1) rotate(0deg);
+	}
+	50% {
+		transform: scale(0.86) rotate(8deg);
+	}
+	100% {
+		transform: scale(1.04) rotate(-4deg);
+	}
+}
+
+@media (max-width: 767px) {
+	.hero-star {
+		top: -1.75rem;
+		right: -1.5rem;
+		width: 64px;
+		scale: 0.5;
+	}
+
+	.hero-mark {
+		bottom: -1.5rem;
+		left: -1.25rem;
+		width: 60px;
+		scale: 0.5;
+	}
+}
+
+/* The portrait pill pops in after the words, and tilts on hover. */
+.portrait-pill {
+	position: relative;
+	display: inline-block;
+	width: 1.42em;
+	height: 0.8em;
+	margin-inline: 0.04em 0.18em;
+	vertical-align: -0.06em;
+	animation: pill-pop 0.7s var(--ease-spring) both;
+	animation-delay: calc(var(--enter-base, 0s) + 0.16s);
+}
+
+.portrait-pill-inner {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 999px;
+	transform: rotate(-4deg);
+	transition: transform 0.35s var(--ease-spring);
+}
+
+.portrait-pill:hover .portrait-pill-inner {
+	transform: rotate(5deg) scale(1.07);
+}
+
+@keyframes pill-pop {
+	from {
+		opacity: 0;
+		transform: scale(0.2) rotate(-24deg);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* The swapping word: the pill is sized to the current word and eases to
+   the next one's width, so the centred line glides with it. */
+.word-swap {
+	position: relative;
+	display: inline-block;
+	white-space: nowrap;
+}
+
+/* Off-flow copies, measured (with the pill's padding) for its width. */
+.word-swap-measure {
+	position: absolute;
+	top: 0;
+	left: 0;
+	padding-inline: 0.33em;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.word-swap-pill {
+	position: relative;
+	display: inline-block;
+	overflow: hidden;
+	padding-inline: 0.33em;
+	/* Centre the pill on the cap height of the words beside it. */
+	vertical-align: -0.167em;
+	border-radius: 999px;
+	transition:
+		width 0.45s var(--ease-pill),
+		background-color 0.5s var(--ease-snappy),
+		color 0.3s var(--ease-snappy);
+}
+
+.word-swap-sizer {
+	visibility: hidden;
+}
+
+.word-swap-word {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* Puts the word's baseline on the line's baseline. */
+	padding-top: 0.02em;
+	opacity: 0;
+	filter: blur(6px);
+	transform: translateY(65%);
+	transition:
+		opacity 0.35s var(--ease-snappy),
+		transform 0.5s var(--ease-snappy),
+		filter 0.35s var(--ease-snappy);
+}
+
+.word-swap-word[data-state="in"] {
+	opacity: 1;
+	filter: none;
+	transform: none;
+}
+
+.word-swap-word[data-state="out"] {
+	transform: translateY(-65%);
+}
+
+.word-swap-thumb {
+	position: absolute;
+	top: 50%;
+	left: calc(100% + 0.1em);
+	z-index: 3;
+	width: clamp(160px, 14vw, 280px);
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	border: 5px solid var(--surface);
+	border-radius: 18px;
+	background: var(--subtle);
+	box-shadow: var(--shadow-float);
+	opacity: 0;
+	transform: translateY(-50%) rotate(-10deg) scale(0.5);
+	transform-origin: 0 50%;
+	transition:
+		opacity 0.2s var(--ease-snappy),
+		transform 0.4s var(--ease-spring);
+	pointer-events: none;
+}
+
+.word-swap-thumb-img {
+	opacity: 0;
+	transition: opacity 0.3s var(--ease-snappy);
+}
+
+.word-swap-thumb-img[data-active] {
+	opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.word-swap:hover .word-swap-thumb {
+		opacity: 1;
+		transform: translateY(-50%) rotate(6deg);
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Work cards
+   ------------------------------------------------------------------------- */
+
+.work-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+	width: 100%;
+	max-width: 1600px;
+	margin-inline: auto;
+	padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+	.work-grid {
+		padding-inline: 30px;
+	}
+}
+
+@media (min-width: 992px) {
+	.work-grid {
+		grid-template-columns: repeat(25, minmax(0, 1fr));
+		gap: 2rem;
+	}
+}
+
+.work-tile {
+	--tile-ease: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+	position: relative;
+	z-index: 0;
+	display: block;
+	height: 20rem;
+	border-radius: 24px;
+	color: var(--ink);
+	transition: all 0.5s var(--tile-ease);
+}
+
+/* On home and the work index the cards cascade in as the page enters, each
+   rising with a small spring (on the index, from a slight alternating tilt
+   that settles). Not when a card has just morphed back into place. */
+main[data-entrance]:not([data-arrival="morph"]) .work-grid > .work-tile {
+	--tile-delay: calc(var(--enter-base, 0s) + 0.28s + var(--n, 0) * 75ms);
+	animation:
+		tile-fade 0.45s ease-out backwards,
+		tile-rise 1s var(--ease-spring) backwards;
+	animation-delay: var(--tile-delay), var(--tile-delay);
+}
+
+.wk-page[data-entrance]:not([data-arrival="morph"]) .work-grid > .work-tile {
+	--tile-delay: calc(var(--enter-base, 0s) + 0.34s + var(--n, 0) * 75ms);
+	animation-name: tile-fade, tile-rise-tilt;
+}
+
+.work-grid > .work-tile:nth-child(2) {
+	--n: 1;
+	--tilt-in: 2.2deg;
+}
+
+.work-grid > .work-tile:nth-child(3) {
+	--n: 2;
+}
+
+.work-grid > .work-tile:nth-child(4) {
+	--n: 3;
+	--tilt-in: 2.2deg;
+}
+
+@keyframes tile-fade {
+	from {
+		opacity: 0.001;
+	}
+}
+
+@keyframes tile-rise {
+	from {
+		translate: 0 56px;
+		scale: 0.96;
+	}
+}
+
+@keyframes tile-rise-tilt {
+	from {
+		translate: 0 64px;
+		rotate: var(--tilt-in, -2.2deg);
+		scale: 0.96;
+	}
+}
+
+/* The pastel ground, its own layer so it can grow into the case-study stage. */
+.work-tile-ground {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	border-radius: inherit;
+	background: var(--tile-bg);
+}
+
+@media (min-width: 768px) {
+	.work-tile {
+		height: 28rem;
+	}
+}
+
+@media (min-width: 992px) {
+	.work-tile {
+		height: 550px;
+		border-radius: 64px;
+	}
+}
+
+.work-tile-inner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	padding: 24px 24px 0;
+	border-radius: inherit;
+}
+
+@media (min-width: 992px) {
+	.work-tile-inner {
+		padding: 2.65rem 4rem 0;
+	}
+}
+
+.work-tile-client {
+	/* Quieter than the title, so the eye lands on the name first. */
+	color: color-mix(in oklab, currentColor 62%, transparent);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 3px;
+	text-transform: uppercase;
+}
+
+.work-tile-title {
+	margin-top: 4px;
+	font-size: clamp(32px, 3vw, 56px);
+	font-weight: 700;
+	line-height: 1.04;
+	letter-spacing: -0.035em;
+}
+
+.work-tile-media {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	margin-top: 1.5rem;
+	transition: transform 0.8s var(--tile-ease);
+}
+
+@media (min-width: 992px) {
+	.work-tile-media {
+		margin-top: 2.65rem;
+	}
+}
+
+/* A site screenshot, top corners rounded, bleeding off the bottom edge. */
+.work-shot-browser {
+	position: absolute;
+	inset: 0 0 auto;
+	height: calc(100% + 3rem);
+	overflow: hidden;
+	border-radius: 18px 18px 0 0;
+	background: var(--surface);
+	box-shadow:
+		0 0 0 1px rgb(20 20 20 / 0.05),
+		0 24px 60px -24px rgb(20 20 20 / 0.3);
+}
+
+.work-shot-browser img {
+	/* Full width so the frame matches the site; only the bottom is cropped. */
+	width: 100%;
+	height: auto;
+	min-height: 100%;
+	object-fit: cover;
+	object-position: top left;
+}
+
+/* An app screen in a slim ink bezel, centred. */
+.work-shot-phone {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: min(62%, 290px);
+	padding: 7px;
+	border-radius: 38px;
+	background: var(--ink);
+	box-shadow: 0 30px 60px -24px rgb(20 20 20 / 0.45);
+	translate: -50% 0;
+}
+
+/* A phone card's media box hugs the phone column, the same box as the
+   stage's phone anchor, so the cover morphs between matching shapes instead
+   of squeezing a narrow phone into a wide frame. */
+.work-tile[data-media="phone"] .work-tile-media {
+	align-self: center;
+	width: min(62%, 290px);
+}
+
+.work-tile[data-media="phone"] .work-shot-phone {
+	left: 0;
+	width: 100%;
+	translate: none;
+}
+
+/* Three photos fanned like prints. */
+.work-shot-fan {
+	position: absolute;
+	inset: 0 0 auto;
+	display: grid;
+	justify-items: center;
+	padding-top: 0.5rem;
+}
+
+.work-print {
+	grid-area: 1 / 1;
+	width: min(36%, 300px);
+	padding: 8px 8px 30px;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 24px 50px -22px rgb(20 20 20 / 0.4);
+	transform: translateX(var(--x)) rotate(var(--r));
+	transition: transform 0.8s var(--tile-ease, ease);
+}
+
+/* Stickers around each card on hover (fine pointer, wide screens only).
+   Each set has its own shapes, spots and entrances (data-enter). The body
+   leans toward the cursor via --fx/--fy, set per card in JS. */
+.work-flourish {
+	position: absolute;
+	z-index: 2;
+	display: none;
+	opacity: 0;
+	filter: drop-shadow(0 12px 16px rgb(20 20 20 / 0.2));
+	pointer-events: none;
+	transition:
+		opacity 0.2s ease-in-out,
+		transform 0.45s var(--ease-spring);
+}
+
+.work-flourish[data-behind] {
+	z-index: 0;
+}
+
+.work-flourish[data-enter="rise"] {
+	transform: translateY(14px);
+	transition:
+		opacity 0.2s ease-in-out,
+		transform 0.25s ease-in-out;
+}
+
+.work-flourish[data-enter="swing"] {
+	transform: rotate(-28deg) scale(0.7);
+	transform-origin: 50% 0;
+	transition:
+		opacity 0.2s ease-in-out,
+		transform 0.55s var(--ease-spring);
+}
+
+.work-flourish[data-enter="pop"] {
+	transform: scale(0.3);
+}
+
+.work-flourish[data-enter="slide-left"],
+.work-flourish[data-enter="slide-right"] {
+	transform: translateX(-22px);
+	transition:
+		opacity 0.2s ease-in-out,
+		transform 0.35s var(--ease-snappy);
+}
+
+.work-flourish[data-enter="slide-right"] {
+	transform: translateX(22px);
+}
+
+.work-flourish-body {
+	display: block;
+	translate: calc(var(--fx, 0px) * var(--depth, 1))
+		calc(var(--fy, 0px) * var(--depth, 1));
+}
+
+@media (min-width: 1200px) {
+	.work-flourish {
+		display: block;
+	}
+}
+
+/* Sticker shapes. */
+.fl-blob {
+	border-radius: 58% 42% 55% 45% / 45% 55% 45% 55%;
+}
+
+.fl-blob-b {
+	border-radius: 42% 58% 45% 55% / 55% 45% 58% 42%;
+}
+
+.fl-tag {
+	position: relative;
+	border-radius: 0 12px 12px 0;
+	background: radial-gradient(
+		circle at 17px 50%,
+		transparent 0 4px,
+		var(--surface) 4.5px
+	);
+	clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
+}
+
+.fl-burst {
+	clip-path: polygon(
+		50% 0%,
+		60.6% 10.4%,
+		75% 6.7%,
+		79% 21%,
+		93.3% 25%,
+		89.6% 39.4%,
+		100% 50%,
+		89.6% 60.6%,
+		93.3% 75%,
+		79% 79%,
+		75% 93.3%,
+		60.6% 89.6%,
+		50% 100%,
+		39.4% 89.6%,
+		25% 93.3%,
+		21% 79%,
+		6.7% 75%,
+		10.4% 60.6%,
+		0% 50%,
+		10.4% 39.4%,
+		6.7% 25%,
+		21% 21%,
+		25% 6.7%,
+		39.4% 10.4%
+	);
+}
+
+.fl-note {
+	border-radius: 3px 3px 3px 14px;
+}
+
+.fl-tape {
+	position: absolute;
+	top: -9px;
+	left: 50%;
+	width: 56px;
+	height: 18px;
+	background: rgb(255 255 255 / 0.6);
+	box-shadow: inset 0 0 0 1px rgb(20 20 20 / 0.05);
+	translate: -50% 0;
+	rotate: -4deg;
+}
+
+.fl-film {
+	border-radius: 4px;
+	background-color: var(--ink);
+	background-image:
+		repeating-linear-gradient(
+			90deg,
+			rgb(246 244 239 / 0.85) 0 5px,
+			transparent 5px 11px
+		),
+		repeating-linear-gradient(
+			90deg,
+			rgb(246 244 239 / 0.85) 0 5px,
+			transparent 5px 11px
+		);
+	background-position:
+		3px 4px,
+		3px calc(100% - 4px);
+	background-size: 100% 4px;
+	background-repeat: no-repeat;
+}
+
+.fl-wave-bar {
+	animation: fl-eq 0.9s ease-in-out infinite;
+	animation-delay: calc(var(--bar-i, 0) * -0.13s);
+	animation-play-state: paused;
+}
+
+@keyframes fl-eq {
+	0%,
+	100% {
+		scale: 1 0.45;
+	}
+	50% {
+		scale: 1 1;
+	}
+}
+
+.work-tile:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+.work-tile:focus-visible {
+	transform: translate3d(0, -3px, 0);
+	box-shadow: 0 50px 100px -20px rgb(0 0 0 / 0.15);
+	filter: saturate(1.2);
+}
+
+.work-tile:focus-visible .work-tile-media {
+	transform: translate3d(0, 1rem, 0);
+}
+
+.work-tile:focus-visible {
+	z-index: 2;
+}
+
+.work-tile:focus-visible .work-flourish {
+	opacity: 1;
+	transform: none;
+}
+
+.work-tile:focus-visible .fl-wave-bar {
+	animation-play-state: running;
+}
+
+.work-tile:focus-visible .work-print {
+	transform: translateX(calc(var(--x) * 1.18)) rotate(calc(var(--r) * 1.4));
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 544px) {
+	.work-tile:hover {
+		transform: translate3d(0, -3px, 0);
+		box-shadow: 0 50px 100px -20px rgb(0 0 0 / 0.15);
+		filter: saturate(1.2);
+	}
+
+	.work-tile:hover .work-tile-media {
+		transform: translate3d(0, 1rem, 0);
+	}
+
+	.work-tile:hover {
+		z-index: 2;
+	}
+
+	.work-tile:hover .work-flourish {
+		opacity: 1;
+		transform: none;
+	}
+
+	.work-tile:hover .fl-wave-bar {
+		animation-play-state: running;
+	}
+
+	.work-tile:hover .work-print {
+		transform: translateX(calc(var(--x) * 1.18)) rotate(calc(var(--r) * 1.4));
+	}
+}
+
+.work-tile:active {
+	transform: none;
+}
+
+/* -------------------------------------------------------------------------
+   Closing
+   ------------------------------------------------------------------------- */
+
+.closing-title {
+	font-size: clamp(48px, 4.5vw, 84px);
+	font-weight: 700;
+	line-height: 1.08;
+	letter-spacing: -0.04em;
+}
+
+/* The headline is one centred block, so the stickers can hang off it. */
+.closing-line {
+	position: relative;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+}
+
+.closing-word {
+	display: inline-block;
+}
+
+/* "good", in Robbie's emerald; a squash-and-stretch wiggle on hover. */
+.closing-good {
+	display: inline-block;
+	padding: 0 0.3em 0.04em;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--ink);
+	rotate: -2deg;
+}
+
+.closing-good:hover {
+	animation: good-wiggle 0.65s var(--ease-out-quint);
+}
+
+@keyframes good-wiggle {
+	0% {
+		scale: 1 1;
+	}
+	22% {
+		scale: 1.14 0.86;
+	}
+	45% {
+		scale: 0.9 1.1;
+	}
+	68% {
+		scale: 1.05 0.95;
+	}
+	100% {
+		scale: 1 1;
+	}
+}
+
+.closing-star,
+.closing-mark {
+	position: absolute;
+	display: block;
+	aspect-ratio: 1;
+	pointer-events: none;
+}
+
+.closing-star {
+	top: -2.4rem;
+	left: -3.6rem;
+	width: clamp(48px, 0.72em, 84px);
+}
+
+.closing-mark {
+	right: -3.4rem;
+	bottom: -0.9rem;
+	width: clamp(44px, 0.6em, 72px);
+}
+
+.closing[data-inview="in"] .closing-star,
+.closing[data-inview="in"] .closing-mark {
+	animation: hero-deco-pop 0.7s var(--ease-spring) both;
+	animation-delay: 0.45s;
+}
+
+.closing[data-inview="in"] .closing-mark {
+	animation-delay: 0.6s;
+}
+
+.closing-deco-glyph {
+	display: block;
+	animation: hero-twinkle 4.6s ease-in-out 1.4s infinite alternate;
+}
+
+.closing-mark .closing-deco-glyph {
+	rotate: 14deg;
+	animation-duration: 5.8s;
+	animation-direction: alternate-reverse;
+}
+
+@media (max-width: 767px) {
+	.closing-star {
+		top: -1.9rem;
+		left: -1rem;
+		width: 48px;
+		scale: 0.6;
+	}
+
+	.closing-mark {
+		right: -0.8rem;
+		bottom: -1.4rem;
+		width: 44px;
+		scale: 0.6;
+	}
+}
+
+/* Words rise in one after another once the section is in view, then the
+   sentence and the buttons. */
+.closing[data-inview="pending"] .closing-word,
+.closing[data-inview="pending"] .closing-rise,
+.closing[data-inview="pending"] .closing-star,
+.closing[data-inview="pending"] .closing-mark {
+	opacity: 0;
+}
+
+.closing[data-inview="in"] .closing-word,
+.closing[data-inview="in"] .closing-rise {
+	animation: hero-word-in 0.7s var(--ease-out-quint) both;
+	animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* The two pills: Say hi (ink, primary) and Copy email (soft). */
+.closing-btn {
+	margin: 0;
+	padding: 12px 30px;
+	background: var(--pill);
+	color: var(--ink);
+	font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+	font-weight: 500;
+	transition:
+		background-color 0.2s ease-in-out,
+		color 0.2s ease-in-out,
+		translate 0.35s var(--ease-snappy),
+		transform 0.2s var(--ease-snappy);
+}
+
+.closing-btn:hover {
+	background: var(--pill-strong);
+}
+
+.closing-btn:active {
+	transform: scale(0.97);
+}
+
+.closing-btn-primary,
+.closing-btn-primary:hover,
+.closing-btn-primary:focus-visible {
+	background: var(--ink);
+	color: var(--ground);
+}
+
+.closing-btn-primary:hover {
+	background: color-mix(in oklab, var(--ink) 86%, var(--ground));
+}
+
+/* The hand that trails the cursor over Say hi; waves while it moves. */
+.wave-follower {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 50;
+	pointer-events: none;
+	will-change: transform;
+}
+
+.wave-follower-hand {
+	display: block;
+	font-size: 34px;
+	line-height: 1;
+	opacity: 0;
+	scale: 0.2;
+	transform-origin: 70% 90%;
+	transition:
+		opacity 0.18s ease-out,
+		scale 0.35s var(--ease-spring);
+}
+
+.wave-follower[data-on] .wave-follower-hand {
+	opacity: 1;
+	scale: 1;
+}
+
+.wave-follower[data-moving] .wave-follower-hand {
+	animation: hand-wave 0.6s ease-in-out infinite;
+}
+
+@keyframes hand-wave {
+	0%,
+	100% {
+		rotate: -8deg;
+	}
+	50% {
+		rotate: 18deg;
+	}
+}
+
+/* Copy email's confetti: tiny marks and stars flung from the button. */
+.confetti {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 5;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+.confetti-bit {
+	position: absolute;
+	top: -9px;
+	left: -9px;
+	width: 18px;
+	height: 18px;
+	animation: confetti-fly 0.72s cubic-bezier(0.2, 0.75, 0.3, 1) forwards;
+}
+
+@keyframes confetti-fly {
+	0% {
+		opacity: 1;
+		translate: 0 0;
+		rotate: 0deg;
+		scale: 0.3;
+	}
+	70% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		translate: var(--dx) var(--dy);
+		rotate: var(--rot);
+		scale: var(--s);
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Case study
+   ------------------------------------------------------------------------- */
+
+/* Layout: the case study opts out of the site container (see #page-content
+   above) and sets its own. --cs-gutter keeps the reading body clear of the
+   fixed section rail on wide screens. */
+.case-study-page {
+	--cs-gutter: 0px;
+	--cs-pad: 20px;
+	--cs-text: 18px;
+	overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+	.case-study-page {
+		--cs-pad: 40px;
+		--cs-text: 20px;
+	}
+}
+
+@media (min-width: 1280px) {
+	.case-study-page {
+		--cs-gutter: 248px;
+	}
+}
+
+/* --- The stage ---------------------------------------------------------
+   An edge-to-edge pastel panel, cut at the bottom by a huge circle of page
+   colour (a shallow dome, highest in the middle). The cut is a mask on the
+   panel and on the rising card image, so it survives the view transition;
+   a matching circle on top rises a little on scroll. */
+.cs-stage {
+	--stage-h: max(640px, 92svh);
+	--dome-r: 207.5vw;
+	/* How far the arc drops from the crest to the screen edges. */
+	--dome-sag: 6.2vw;
+	--dome-top: min(
+		calc(var(--stage-h) * 0.86),
+		calc(var(--stage-h) - var(--dome-sag) - 12px)
+	);
+	/* How much of the card image shows above the crest. */
+	--anchor-peek: clamp(150px, 22svh, 340px);
+	--anchor-top: calc(var(--dome-top) - var(--anchor-peek));
+	position: relative;
+	isolation: isolate;
+	height: var(--stage-h);
+	overflow: clip;
+}
+
+@media (max-width: 767px) {
+	.cs-stage {
+		--stage-h: max(560px, 86svh);
+		--dome-r: 130vw;
+		--dome-sag: 10.2vw;
+		--dome-top: min(
+			calc(var(--stage-h) * 0.88),
+			calc(var(--stage-h) - var(--dome-sag) - 10px)
+		);
+		--anchor-peek: clamp(130px, 23svh, 220px);
+	}
+}
+
+.cs-stage-ground {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background: var(--stage-pastel);
+	-webkit-mask-image: radial-gradient(
+		circle at 50% calc(var(--dome-top) + var(--dome-r)),
+		transparent var(--dome-r),
+		#000 calc(var(--dome-r) + 1px)
+	);
+	mask-image: radial-gradient(
+		circle at 50% calc(var(--dome-top) + var(--dome-r)),
+		transparent var(--dome-r),
+		#000 calc(var(--dome-r) + 1px)
+	);
+}
+
+/* The home card's image, in the same frame, rising out of the dome. */
+.cs-stage-anchor {
+	position: absolute;
+	top: var(--anchor-top);
+	left: 50%;
+	z-index: 1;
+	width: min(1200px, 64vw);
+	height: calc(var(--stage-h) - var(--anchor-top));
+	overflow: hidden;
+	translate: -50% 0;
+	-webkit-mask-image: radial-gradient(
+		circle at 50% calc(var(--anchor-peek) + var(--dome-r)),
+		transparent var(--dome-r),
+		#000 calc(var(--dome-r) + 1px)
+	);
+	mask-image: radial-gradient(
+		circle at 50% calc(var(--anchor-peek) + var(--dome-r)),
+		transparent var(--dome-r),
+		#000 calc(var(--dome-r) + 1px)
+	);
+}
+
+.cs-stage[data-media="phone"] .cs-stage-anchor {
+	width: clamp(230px, 21vw, 400px);
+}
+
+.cs-stage-anchor .work-shot-phone {
+	width: 100%;
+}
+
+@media (max-width: 767px) {
+	.cs-stage-anchor {
+		width: 86vw;
+	}
+
+	.cs-stage[data-media="phone"] .cs-stage-anchor {
+		width: 58vw;
+	}
+}
+
+.cs-stage-dome {
+	position: absolute;
+	top: calc(var(--dome-top) - 1px);
+	right: 0;
+	left: 0;
+	z-index: 2;
+	height: calc(var(--stage-h) - var(--dome-top) + 12vh);
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.cs-stage-dome::before {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: calc(var(--dome-r) * 2 + 2px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--page-bg);
+	content: "";
+	translate: -50% 0;
+}
+
+.cs-stage-copy {
+	position: absolute;
+	top: var(--nav-offset);
+	right: 0;
+	left: 0;
+	z-index: 3;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: calc(var(--anchor-top) - var(--nav-offset));
+	padding: 8px 24px 24px;
+	text-align: center;
+}
+
+.cs-stage-client {
+	color: color-mix(in oklab, var(--ink) 62%, transparent);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 3px;
+	text-transform: uppercase;
+}
+
+.cs-stage-title {
+	margin-top: 0.08em;
+	font-size: clamp(72px, 11vw, 220px);
+	font-weight: 800;
+	line-height: 0.95;
+	letter-spacing: -0.045em;
+	white-space: nowrap;
+}
+
+.cs-stage-tagline {
+	max-width: 22ch;
+	margin-top: clamp(14px, 1.6vw, 30px);
+	color: color-mix(in oklab, var(--ink) 80%, transparent);
+	font-size: clamp(24px, 2.4vw, 44px);
+	font-weight: 500;
+	line-height: 1.18;
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+	.cs-stage-title {
+		font-size: clamp(48px, 14vw, 72px);
+	}
+
+	.cs-stage-tagline {
+		font-size: 22px;
+	}
+}
+
+/* --- The entrance --------------------------------------------------------
+   The page assembles itself once the panel and cover are in place: the
+   client line, the title word by word out of a mask, the tagline, the
+   collage from the inside out, then the at-a-glance row. Arriving through a
+   view transition, every beat is created paused (so none of it is in the new
+   page's snapshot) and plays the moment the morph lands, when
+   html[data-vt-active] clears. On a fresh load the panel and cover make
+   their own entrance first and the rest follows (--enter-base). The
+   page drives data-entrance (use-stage-entrance.ts): "waiting" holds every
+   beat paused, "playing" releases them a beat before the panel's morph
+   lands, "settled" once no transition is running (a safety timeout forces
+   it). While the transition still runs, the copy and the collage get their
+   own layers above the morphing panel, so they play visibly on top of it
+   rather than popping in when it ends. Transform, opacity and filter only. */
+.case-study-page {
+	--enter-base: 0s;
+}
+
+.case-study-page[data-direct] {
+	--enter-base: 0.32s;
+}
+
+/* Brought in by a page transition (not a morph): the panel and cover make
+   their fresh-load entrance, the rest a little sooner than on a cold load. */
+.case-study-page[data-arrival="page"] {
+	--enter-base: 0.16s;
+}
+
+/* html: outranks the per-kind animation shorthands below. */
+html .case-study-page[data-entrance="waiting"]
+	:is(
+		.cs-stage-client,
+		.cs-word-inner,
+		.cs-stage-tagline,
+		.cs-piece-body,
+		.cs-glance,
+		.cs-stage-ground,
+		.cs-stage-anchor
+	) {
+	animation-play-state: paused;
+}
+
+.case-study-page:not([data-entrance="settled"]) .cs-stage-copy {
+	view-transition-name: cs-stage-copy;
+}
+
+.case-study-page:not([data-entrance="settled"]) .cs-stage-pieces {
+	view-transition-name: cs-stage-pieces;
+}
+
+/* Live and unfaded: what shows is the entrance itself. */
+::view-transition-new(cs-stage-copy),
+::view-transition-new(cs-stage-pieces) {
+	animation: none;
+}
+
+/* Fresh load: the panel settles and the cover rises out of the dome. */
+.cs-stage[data-animate] .cs-stage-ground {
+	transform-origin: 50% 0;
+	animation: cs-ground-in 0.9s var(--ease-out-quint) both;
+}
+
+.cs-stage[data-animate] .cs-stage-anchor {
+	animation:
+		cs-fade-in 0.5s ease-out 0.12s both,
+		cs-anchor-rise 1.1s var(--ease-out-quint) 0.12s both;
+}
+
+@keyframes cs-ground-in {
+	from {
+		opacity: 0.001;
+		scale: 1.035;
+	}
+}
+
+@keyframes cs-anchor-rise {
+	from {
+		translate: -50% 18%;
+	}
+}
+
+@keyframes cs-fade-in {
+	from {
+		opacity: 0.001;
+	}
+}
+
+.cs-stage-client {
+	animation: cs-soft-up 0.7s var(--ease-out-quint) both;
+	animation-delay: var(--enter-base);
+}
+
+/* Each word rises out of its own mask. The clip runs wide of the box on
+   three sides (ascenders, overhangs) and just under it at the bottom, so a
+   resting word shows whole and a rising one comes up from below a line. */
+.cs-word {
+	display: inline-block;
+	clip-path: inset(-0.5em -0.3em -0.16em);
+}
+
+.cs-word-inner {
+	display: inline-block;
+	transform-origin: 0 100%;
+	animation: cs-word-rise 0.75s var(--ease-snappy) both;
+	animation-delay: calc(var(--enter-base) + 0.05s + var(--i, 0) * 55ms);
+}
+
+@keyframes cs-word-rise {
+	from {
+		translate: 0 108%;
+		rotate: 4deg;
+	}
+}
+
+.cs-stage-tagline {
+	animation: cs-soft-up 0.7s var(--ease-out-quint) both;
+	animation-delay: calc(var(--enter-base) + 0.16s + var(--words, 1) * 55ms);
+}
+
+@keyframes cs-soft-up {
+	from {
+		opacity: 0.001;
+		translate: 0 12px;
+		filter: blur(6px);
+	}
+}
+
+@keyframes cs-rise {
+	from {
+		opacity: 0.001;
+		translate: 0 18px;
+	}
+}
+
+/* The collage: each piece is placed and leans (--px/--py, from JS), then a
+   throwable layer, a slow idle drift, and the tilted body. */
+.cs-stage-pieces {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	pointer-events: none;
+}
+
+.cs-piece {
+	position: absolute;
+	top: var(--y);
+	left: var(--x);
+	width: var(--w);
+	translate: calc(-50% + var(--px, 0px)) calc(-50% + var(--py, 0px));
+}
+
+.cs-throw,
+.cs-drift,
+.cs-piece-body {
+	display: block;
+}
+
+.cs-drift {
+	animation: cs-drift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite
+		alternate;
+}
+
+@keyframes cs-drift {
+	0% {
+		translate: 0 0;
+	}
+	50% {
+		translate: 5px -9px;
+	}
+	100% {
+		translate: -6px -2px;
+	}
+}
+
+/* Pieces land from the inside out (--rank): each fades up quickly while it
+   springs from a little in towards the centre, a touch small and a few
+   degrees off, into its resting place and tilt. The body's inline rotate is
+   its tilt; the parallax and throw layers sit above it, so they compose. */
+.cs-piece {
+	--rank: var(--rank-d, 0);
+	--fx: var(--fx-d, 0px);
+	--fy: var(--fy-d, 14px);
+}
+
+.cs-piece-body {
+	--piece-delay: calc(var(--enter-base) + 0.16s + var(--rank) * 55ms);
+	animation:
+		cs-fade-in 0.35s ease-out both,
+		cs-piece-settle 1s var(--ease-spring) both;
+	animation-delay: var(--piece-delay), var(--piece-delay);
+}
+
+@keyframes cs-piece-settle {
+	from {
+		translate: var(--fx) var(--fy);
+		rotate: calc(var(--tilt, 0deg) + var(--spin, 6deg));
+		scale: 0.85;
+	}
+}
+
+/* Stickers slap down with a small bounce. */
+.cs-piece[data-kind="sticker"] .cs-piece-body {
+	animation:
+		cs-fade-in 0.2s ease-out both,
+		cs-sticker-settle 0.9s linear both;
+	animation-delay: var(--piece-delay), var(--piece-delay);
+}
+
+@keyframes cs-sticker-settle {
+	0% {
+		translate: var(--fx) var(--fy);
+		rotate: calc(var(--tilt, 0deg) + var(--spin, 6deg) * 2);
+		scale: 0.55;
+		animation-timing-function: cubic-bezier(0.25, 0.9, 0.4, 1.1);
+	}
+	38% {
+		translate: 0 0;
+		rotate: var(--tilt, 0deg);
+		scale: 1.1;
+		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+	}
+	62% {
+		scale: 0.96;
+		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+	}
+	82% {
+		scale: 1.015;
+		animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+	}
+	100% {
+		translate: 0 0;
+		rotate: var(--tilt, 0deg);
+		scale: 1;
+	}
+}
+
+.cs-shot {
+	display: block;
+	overflow: hidden;
+	background: var(--surface);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.06),
+		0 24px 50px -22px rgb(20 20 20 / 0.35);
+}
+
+.cs-shot-browser {
+	border-radius: 10px;
+}
+
+.cs-shot-phone {
+	padding: 4px;
+	border-radius: 20px;
+	background: var(--ink);
+}
+
+.cs-shot-phone img {
+	border-radius: 16px;
+}
+
+.cs-shot-print {
+	padding: 7px 7px 24px;
+	border-radius: 6px;
+}
+
+.cs-shot-print img {
+	border-radius: 3px;
+}
+
+/* Stickers are drawn at card size: smaller on phones, bigger on big screens. */
+.cs-piece[data-kind="sticker"] .cs-drift {
+	scale: var(--sticker-scale, 1);
+}
+
+.cs-sticker {
+	display: block;
+	width: max-content;
+	filter: drop-shadow(0 12px 16px rgb(20 20 20 / 0.2));
+}
+
+@media (max-width: 767px) {
+	.cs-piece:not([data-mobile]) {
+		display: none;
+	}
+
+	.cs-piece[data-mobile] {
+		--rank: var(--rank-m, 0);
+		--fx: var(--fx-m, 0px);
+		--fy: var(--fy-m, 14px);
+		top: var(--my);
+		left: var(--mx);
+		width: var(--mw);
+	}
+
+	.cs-piece[data-kind="sticker"] {
+		--sticker-scale: 0.72;
+	}
+}
+
+@media (min-width: 1800px) {
+	.cs-stage-pieces {
+		--sticker-scale: 1.35;
+	}
+}
+
+@media (min-width: 2400px) {
+	.cs-stage-pieces {
+		--sticker-scale: 1.6;
+	}
+}
+
+/* --- At a glance -------------------------------------------------------- */
+/* The last beat of the stage's entrance; its numbers count once it settles. */
+.cs-glance {
+	position: relative;
+	z-index: 1;
+	animation: cs-rise 0.6s var(--ease-out-quint) both;
+	animation-delay: calc(var(--enter-base) + 0.55s);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 40px;
+	padding: clamp(16px, 3vw, 48px) var(--cs-pad) 0;
+	text-align: center;
+}
+
+.cs-glance-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(16px, 4vw, 72px);
+	width: 100%;
+	max-width: 1040px;
+}
+
+.cs-glance-stat {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+.cs-glance-value {
+	font-size: clamp(44px, 5vw, 88px);
+	font-weight: 750;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-glance-label {
+	max-width: 20ch;
+	color: var(--ink-muted);
+	font-size: 18px;
+	line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+	.cs-glance-stats {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+	}
+}
+
+.cs-glance-pills {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	max-width: 760px;
+}
+
+.cs-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 44px;
+	padding: 0 20px;
+	border-radius: 999px;
+	background: var(--stage-pastel);
+	color: var(--ink);
+	font-size: 17px;
+	font-weight: 500;
+}
+
+.cs-pill-ink {
+	background: var(--ink);
+	color: var(--ground);
+	transition: scale 0.35s var(--ease-spring);
+}
+
+.cs-pill-ink:hover {
+	scale: 1.04;
+}
+
+.cs-pill-ink:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+
+.cs-glance-sentence {
+	max-width: 52ch;
+	color: var(--ink-muted);
+	font-size: var(--cs-text);
+	line-height: 1.6;
+}
+
+/* Count-up values without numbers fade up instead. */
+.cs-count {
+	display: inline-block;
+}
+
+.cs-count[data-count="pending"] {
+	opacity: 0.001;
+	translate: 0 14px;
+}
+
+.cs-count[data-count="in"] {
+	opacity: 1;
+	translate: 0 0;
+	transition:
+		opacity 0.6s var(--ease-out-quint),
+		translate 0.7s var(--ease-out-quint);
+}
+
+/* --- Reading body -------------------------------------------------------
+   Containers share one left edge (the 1120px frame); text runs at ~65ch
+   inside it and wide media breaks out to 1400px. */
+.cs-body {
+	padding-left: var(--cs-gutter);
+	container-type: inline-size;
+}
+
+.cs-section {
+	padding-top: clamp(104px, 11vw, 184px);
+}
+
+.cs-body > .cs-section:first-child {
+	padding-top: clamp(88px, 9vw, 152px);
+}
+
+.cs-col,
+.cs-mid,
+.cs-wide {
+	width: 100%;
+	margin-inline: auto;
+	padding-inline: var(--cs-pad);
+}
+
+.cs-col,
+.cs-mid {
+	max-width: calc(1120px + var(--cs-pad) * 2);
+}
+
+.cs-wide {
+	max-width: calc(1400px + var(--cs-pad) * 2);
+}
+
+.cs-col > * {
+	max-width: 720px;
+}
+
+.cs-heading {
+	color: var(--ink);
+	font-size: clamp(36px, 4vw, 64px);
+	font-weight: 700;
+	line-height: 1.02;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+.cs-lead,
+.cs-prose {
+	color: var(--ink-muted);
+	font-size: var(--cs-text);
+	line-height: 1.6;
+}
+
+.cs-lead {
+	margin-top: 24px;
+}
+
+.cs-prose {
+	display: flex;
+	flex-direction: column;
+	gap: 1.2em;
+	margin-top: clamp(36px, 4vw, 56px);
+}
+
+.cs-pull {
+	color: var(--ink);
+	font-size: clamp(32px, 3.6vw, 60px);
+	font-weight: 650;
+	line-height: 1.12;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.cs-col > .cs-pull {
+	max-width: 22ch;
+}
+
+.cs-pull-pill {
+	padding: 0 0.22em 0.04em;
+	border-radius: 999px;
+	background: var(--stage-pastel);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* Constraints: three pastel cards; hover lifts one and pops its sticker. */
+.cs-cards {
+	display: grid;
+	gap: 20px;
+	margin-top: clamp(40px, 4vw, 64px);
+}
+
+@container (min-width: 900px) {
+	.cs-cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.cs-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: clamp(28px, 2.6vw, 40px);
+	border-radius: 40px;
+	background: var(--stage-pastel);
+	transition:
+		translate 0.45s var(--ease-spring),
+		rotate 0.45s var(--ease-spring),
+		box-shadow 0.3s ease-out;
+}
+
+.cs-card-title {
+	font-size: clamp(24px, 2vw, 30px);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+.cs-card-value {
+	color: var(--ink);
+	font-size: var(--cs-text);
+	line-height: 1.45;
+}
+
+.cs-card-then {
+	color: color-mix(in oklab, var(--ink) 72%, transparent);
+	font-size: 18px;
+	line-height: 1.5;
+}
+
+.cs-card-sticker {
+	position: absolute;
+	top: -28px;
+	right: 24px;
+	opacity: 0;
+	filter: drop-shadow(0 12px 16px rgb(20 20 20 / 0.2));
+	pointer-events: none;
+	scale: 0.3;
+	transition:
+		opacity 0.2s ease-out,
+		scale 0.5s var(--ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-card:hover {
+		box-shadow: 0 40px 80px -36px rgb(20 20 20 / 0.22);
+		translate: 0 -6px;
+		rotate: -1deg;
+	}
+
+	.cs-card:nth-child(even):hover {
+		rotate: 1deg;
+	}
+
+	.cs-card:hover .cs-card-sticker {
+		opacity: 1;
+		scale: 1;
+	}
+}
+
+/* Spotlight: a pastel band, inset 16px, with the giant metric, the steps as
+   sticker chips on a dashed line, then the media. */
+.cs-band-inner {
+	margin-inline: 16px;
+	padding: clamp(48px, 6vw, 112px) clamp(24px, 5vw, 96px);
+	border-radius: 64px;
+	background: var(--stage-pastel);
+}
+
+@media (max-width: 991px) {
+	.cs-band-inner {
+		border-radius: 32px;
+	}
+}
+
+.cs-band-grid {
+	display: grid;
+	gap: 40px;
+	max-width: 1400px;
+	margin-inline: auto;
+}
+
+@container (min-width: 1100px) {
+	.cs-band-grid {
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+		gap: 72px;
+	}
+}
+
+.cs-band-body {
+	max-width: 46ch;
+	margin-top: 24px;
+	color: color-mix(in oklab, var(--ink) 74%, transparent);
+	font-size: var(--cs-text);
+	line-height: 1.6;
+}
+
+.cs-band-metric {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.cs-band-value {
+	font-size: clamp(88px, 9.5vw, 210px);
+	font-weight: 800;
+	line-height: 0.9;
+	letter-spacing: -0.05em;
+	white-space: nowrap;
+}
+
+.cs-band-label {
+	max-width: 26ch;
+	color: color-mix(in oklab, var(--ink) 74%, transparent);
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.cs-steps {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 16px 36px;
+	max-width: 1400px;
+	margin: clamp(56px, 5vw, 88px) auto 0;
+}
+
+.cs-steps::before {
+	position: absolute;
+	top: 50%;
+	right: 6%;
+	left: 6%;
+	border-top: 2px dashed color-mix(in oklab, var(--ink) 26%, transparent);
+	content: "";
+}
+
+.cs-step {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 22px 10px 10px;
+	border-radius: 999px;
+	background: var(--surface);
+	box-shadow: 0 14px 30px -16px rgb(20 20 20 / 0.3);
+	font-size: 19px;
+	font-weight: 600;
+}
+
+.cs-step-n {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: #fff;
+	font-family: var(--font-display);
+	font-size: 16px;
+	font-weight: 800;
+}
+
+.cs-steps[data-inview="pending"] .cs-step {
+	opacity: 0;
+}
+
+.cs-steps[data-inview="in"] .cs-step {
+	animation: cs-pop 0.6s var(--ease-spring) both;
+	animation-delay: calc(var(--i, 0) * 140ms);
+}
+
+@keyframes cs-pop {
+	from {
+		opacity: 0.001;
+		scale: 0.4;
+	}
+}
+
+@media (max-width: 767px) {
+	.cs-steps {
+		flex-direction: column;
+	}
+
+	.cs-steps::before {
+		top: 6%;
+		right: auto;
+		bottom: 6%;
+		left: 50%;
+		border-top: 0;
+		border-left: 2px dashed color-mix(in oklab, var(--ink) 26%, transparent);
+	}
+}
+
+.cs-band-media,
+.cs-band-media-tall {
+	margin: clamp(56px, 5vw, 88px) auto 0;
+}
+
+.cs-band-media {
+	max-width: 1400px;
+}
+
+.cs-band-media-tall {
+	max-width: 440px;
+}
+
+/* Media frames: rounded, softly shadowed, zoom on click. */
+.cs-frame {
+	position: relative;
+	display: block;
+	width: 100%;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 28px;
+	background: var(--surface);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.05),
+		0 30px 70px -36px rgb(20 20 20 / 0.35);
+	cursor: zoom-in;
+	transition:
+		translate 0.5s var(--ease-spring),
+		box-shadow 0.3s ease-out;
+}
+
+.cs-frame[data-portrait] {
+	max-width: 460px;
+	margin-inline: auto;
+}
+
+.cs-frame:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-frame:hover {
+		box-shadow:
+			0 1px 2px rgb(20 20 20 / 0.05),
+			0 40px 80px -36px rgb(20 20 20 / 0.42);
+		translate: 0 -4px;
+	}
+}
+
+@media (max-width: 767px) {
+	.cs-frame {
+		border-radius: 20px;
+	}
+}
+
+/* Decisions: each one a chapter. */
+.cs-decisions {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(96px, 10vw, 168px);
+	margin-top: clamp(56px, 6vw, 96px);
+}
+
+.cs-decision {
+	display: grid;
+	gap: clamp(36px, 4vw, 56px);
+	width: 100%;
+	max-width: calc(1120px + var(--cs-pad) * 2);
+	margin-inline: auto;
+	padding-inline: var(--cs-pad);
+}
+
+.cs-decision[data-layout="stack"],
+.cs-decision[data-layout="split"] {
+	max-width: calc(1400px + var(--cs-pad) * 2);
+}
+
+.cs-decision[data-layout="stack"] .cs-decision-text,
+.cs-decision[data-layout="split"] .cs-decision-text {
+	width: 100%;
+	max-width: 1120px;
+	margin-inline: auto;
+}
+
+.cs-decision-text > * {
+	max-width: 720px;
+}
+
+@container (min-width: 1180px) {
+	.cs-decision[data-layout="split"] {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		align-items: center;
+		gap: 80px;
+	}
+
+	.cs-decision[data-layout="split"][data-flip] .cs-decision-text {
+		order: 2;
+	}
+}
+
+@container (min-width: 1000px) {
+	.cs-decision[data-layout="note"] {
+		grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
+		align-items: center;
+		gap: 64px;
+	}
+}
+
+.cs-num {
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	margin-bottom: 26px;
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 14px 26px -14px rgb(20 20 20 / 0.45);
+	color: #fff;
+	font-family: var(--font-display);
+	font-size: 32px;
+	font-weight: 800;
+	line-height: 1;
+	rotate: var(--tilt, -8deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-decision:hover .cs-num {
+		animation: cs-wiggle 0.7s var(--ease-out-quint);
+	}
+}
+
+@keyframes cs-wiggle {
+	0%,
+	100% {
+		rotate: var(--tilt, -8deg);
+	}
+	25% {
+		rotate: calc(var(--tilt, -8deg) - 14deg);
+	}
+	50% {
+		rotate: calc(var(--tilt, -8deg) + 10deg);
+	}
+	75% {
+		rotate: calc(var(--tilt, -8deg) - 5deg);
+	}
+}
+
+.cs-decision-title {
+	font-size: clamp(30px, 3vw, 48px);
+	font-weight: 700;
+	line-height: 1.06;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.cs-call {
+	margin-top: 20px;
+	color: var(--ink);
+	font-size: 22px;
+	line-height: 1.5;
+}
+
+.cs-why {
+	margin-top: 18px;
+	color: var(--ink-muted);
+	font-size: var(--cs-text);
+	line-height: 1.6;
+}
+
+/* The tradeoff, on a taped sticky note. */
+.cs-note {
+	position: relative;
+	max-width: 400px;
+	margin-top: 44px;
+	padding: 34px 28px 28px;
+	border-radius: 4px 4px 4px 22px;
+	background: var(--note-bg, #ffe27a);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.06),
+		0 24px 40px -24px rgb(20 20 20 / 0.32);
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+
+.cs-note[data-tone="pastel"] {
+	--note-bg: var(--stage-pastel);
+}
+
+.cs-note .fl-tape {
+	top: -12px;
+	width: 84px;
+	height: 24px;
+}
+
+.cs-decision-side .cs-note {
+	margin-top: 0;
+}
+
+/* Features: alternating rows, or three tall frames. */
+.cs-rows {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(72px, 8vw, 128px);
+	margin-top: clamp(48px, 5vw, 80px);
+}
+
+.cs-row {
+	display: grid;
+	align-items: center;
+	gap: 32px;
+}
+
+@container (min-width: 1000px) {
+	.cs-row {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 80px;
+	}
+
+	.cs-row[data-portrait] {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.cs-row[data-flip] .cs-row-text {
+		order: 2;
+	}
+}
+
+.cs-sub {
+	font-size: clamp(26px, 2.4vw, 38px);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.025em;
+}
+
+.cs-sub-body {
+	max-width: 46ch;
+	margin-top: 14px;
+	color: var(--ink-muted);
+	font-size: var(--cs-text);
+	line-height: 1.6;
+}
+
+.cs-trio {
+	display: grid;
+	gap: 56px 32px;
+	margin-top: clamp(48px, 5vw, 80px);
+}
+
+@container (min-width: 900px) {
+	.cs-trio {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.cs-trio-item .cs-frame {
+	margin-bottom: 28px;
+}
+
+/* Media: a snapping rail bleeding off the right edge. */
+.cs-rail {
+	--rail-start: max(var(--cs-pad), calc((100% - 1120px) / 2));
+	display: flex;
+	gap: 24px;
+	margin-top: clamp(40px, 4vw, 64px);
+	padding: 8px 10vw 48px var(--rail-start);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--rail-start) 0;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.cs-rail::-webkit-scrollbar {
+	display: none;
+}
+
+.cs-rail:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -2px;
+}
+
+.cs-rail-item {
+	flex: none;
+	height: clamp(240px, 34vw, 600px);
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 28px;
+	background: var(--subtle);
+	box-shadow: 0 30px 60px -36px rgb(20 20 20 / 0.35);
+	cursor: zoom-in;
+	scroll-snap-align: start;
+}
+
+.cs-rail-item img {
+	-webkit-user-drag: none;
+	user-select: none;
+}
+
+.cs-rail-item:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) and (
+		prefers-reduced-motion: no-preference
+	) {
+	.cs-rail,
+	.cs-rail-item {
+		cursor: none;
+	}
+}
+
+/* The cursor-follow "Drag" pill (fine pointers only). */
+.cs-drag-pill {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 50;
+	pointer-events: none;
+	will-change: transform;
+}
+
+.cs-drag-pill-label {
+	display: grid;
+	place-items: center;
+	height: 52px;
+	padding: 0 24px;
+	border-radius: 999px;
+	background: var(--ink);
+	color: var(--ground);
+	font-size: 16px;
+	font-weight: 600;
+	opacity: 0;
+	scale: 0.3;
+	translate: -50% -50%;
+	transition:
+		opacity 0.18s ease-out,
+		scale 0.35s var(--ease-spring);
+}
+
+.cs-drag-pill[data-on] .cs-drag-pill-label {
+	opacity: 1;
+	scale: 1;
+}
+
+.cs-drag-pill[data-on][data-held] .cs-drag-pill-label {
+	scale: 0.84;
+}
+
+/* Outcome: pastel metric cards, then the closing line. */
+.cs-outcome {
+	display: grid;
+	gap: 20px;
+	margin-top: clamp(40px, 4vw, 64px);
+}
+
+@container (min-width: 900px) {
+	.cs-outcome {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.cs-outcome-card {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 40px;
+	min-height: clamp(220px, 19vw, 320px);
+	padding: clamp(28px, 2.6vw, 44px);
+	border-radius: 40px;
+	background: var(--stage-pastel);
+}
+
+.cs-outcome-value {
+	font-size: clamp(48px, 4.6vw, 80px);
+	font-weight: 800;
+	line-height: 0.95;
+	letter-spacing: -0.045em;
+	font-variant-numeric: tabular-nums;
+}
+
+.cs-outcome-label {
+	max-width: 28ch;
+	color: color-mix(in oklab, var(--ink) 74%, transparent);
+	font-size: 19px;
+	line-height: 1.45;
+}
+
+.cs-quote {
+	margin-top: clamp(64px, 6vw, 96px);
+}
+
+.cs-quote blockquote {
+	font-size: clamp(28px, 2.8vw, 44px);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+.cs-quote figcaption {
+	margin-top: 20px;
+	color: var(--ink-muted);
+	font-size: 18px;
+}
+
+.cs-shipped {
+	display: flex;
+	/* The dot sits on the first line, not the middle of a wrapped block. */
+	align-items: flex-start;
+	gap: 18px;
+	margin-top: clamp(64px, 6vw, 112px);
+	font-size: clamp(28px, 3vw, 48px);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.cs-live-dot {
+	position: relative;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	/* Centres the dot on the first line (line-height 1.15). */
+	margin-top: calc((1.15em - 16px) / 2);
+	border-radius: 50%;
+	background: var(--live);
+}
+
+.cs-live-dot::after {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: var(--live);
+	content: "";
+	animation: cs-ping 1.8s ease-out infinite;
+}
+
+@keyframes cs-ping {
+	to {
+		opacity: 0;
+		scale: 2.6;
+	}
+}
+
+/* Next up: the next study's own card, full width. */
+.cs-next {
+	padding-top: clamp(128px, 12vw, 208px);
+}
+
+.cs-next-heading {
+	font-size: clamp(56px, 8vw, 160px);
+	font-weight: 800;
+	line-height: 0.95;
+	letter-spacing: -0.045em;
+	text-align: center;
+}
+
+.cs-next-tile {
+	max-width: 1600px;
+	margin: clamp(40px, 4vw, 72px) auto 0;
+	padding-inline: 16px;
+}
+
+@media (min-width: 768px) {
+	.cs-next-tile {
+		padding-inline: 30px;
+	}
+}
+
+@media (min-width: 992px) {
+	.cs-next .work-tile {
+		height: 620px;
+	}
+}
+
+/* The section rail, fixed at the left on wide screens. */
+.cs-rail-nav {
+	display: none;
+}
+
+@media (min-width: 1280px) {
+	.cs-rail-nav {
+		position: fixed;
+		top: calc(var(--nav-offset) + 40px);
+		left: 28px;
+		z-index: 30;
+		display: block;
+		width: 220px;
+		opacity: 0;
+		pointer-events: none;
+		translate: -16px 0;
+		transition:
+			opacity 0.35s var(--ease-out-quint),
+			translate 0.5s var(--ease-out-quint);
+	}
+
+	.cs-rail-nav[data-visible] {
+		opacity: 1;
+		pointer-events: auto;
+		translate: 0 0;
+	}
+}
+
+.cs-rail-list {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+}
+
+.cs-rail-nav .slide-pill {
+	border-radius: 999px;
+	background: var(--stage-pastel);
+}
+
+.cs-rail-link {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	gap: 6px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	color: var(--ink-muted);
+	font-size: 18px;
+	line-height: 1.3;
+	transition: color 0.2s ease-out;
+}
+
+.cs-rail-link:hover,
+.cs-rail-link[aria-current] {
+	color: var(--ink);
+}
+
+.cs-rail-link:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.cs-rail-back {
+	margin-bottom: 14px;
+	color: var(--ink);
+}
+
+/* --- Design sections ------------------------------------------------------
+   identity, flow, scroll, details, photos, anatomy and states. They share the
+   intro (heading plus a line or two) and a wider frame (.cs-xl) that grows at
+   very wide sizes so the work, not the margins, fills a 2560 screen. */
+.case-study-page {
+	--cs-xl-max: 1400px;
+	--cs-block: clamp(36px, 4vw, 72px);
+	--cs-radius: clamp(24px, 2.2vw, 40px);
+	--cs-lift:
+		0 1px 2px rgb(20 20 20 / 0.06), 0 30px 60px -32px rgb(20 20 20 / 0.4);
+	--cs-hair: inset 0 0 0 1px rgb(20 20 20 / 0.07);
+	--cs-small: clamp(17px, 1.1vw, 22px);
+}
+
+@media (min-width: 2000px) {
+	.case-study-page {
+		--cs-xl-max: 1720px;
+	}
+}
+
+.cs-xl {
+	width: 100%;
+	max-width: calc(var(--cs-xl-max) + var(--cs-pad) * 2);
+	margin-inline: auto;
+	padding-inline: var(--cs-pad);
+}
+
+.cs-intro + * {
+	margin-top: clamp(40px, 4.4vw, 80px);
+}
+
+.cs-caption {
+	margin-top: 20px;
+	color: var(--ink-muted);
+	font-size: var(--cs-small);
+	line-height: 1.45;
+	text-align: center;
+	text-wrap: balance;
+}
+
+/* A step number in an accent disc, sized to its line so it sits on the
+   first line of a wrapped caption. */
+.cs-flow-n {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.1em;
+	height: 2.1em;
+	border-radius: 50%;
+	background: var(--accent);
+	color: #fff;
+	font-family: var(--font-display);
+	font-size: 0.62em;
+	font-weight: 800;
+	line-height: 1;
+}
+
+/* Devices. Padding and corners scale with the phone's own width. */
+.cs-phone {
+	display: block;
+	container-type: inline-size;
+}
+
+.cs-phone-bezel {
+	display: block;
+	padding: 2.6cqw;
+	border-radius: 14cqw;
+	background: var(--ink);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.12),
+		0 34px 64px -30px rgb(20 20 20 / 0.5);
+}
+
+.cs-phone-screen {
+	display: block;
+	overflow: hidden;
+	border-radius: 11.6cqw;
+	background: var(--surface);
+}
+
+.cs-browser {
+	display: block;
+	overflow: hidden;
+	border-radius: clamp(12px, 1.1vw, 20px);
+	background: var(--surface);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.08),
+		0 40px 80px -40px rgb(20 20 20 / 0.45);
+}
+
+.cs-browser-bar {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: clamp(36px, 2.6vw, 52px);
+	padding-inline: clamp(14px, 1.1vw, 20px);
+	border-bottom: 1px solid var(--line);
+	background: #f4f2ed;
+}
+
+.cs-browser-dots {
+	display: flex;
+	gap: clamp(6px, 0.5vw, 9px);
+}
+
+.cs-browser-dots span {
+	width: clamp(10px, 0.75vw, 14px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #dcd7ce;
+}
+
+.cs-browser-url {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: min(46%, 420px);
+	height: 62%;
+	border-radius: 999px;
+	background: var(--surface);
+	box-shadow: var(--cs-hair);
+	color: var(--ink-muted);
+	font-size: clamp(13px, 0.85vw, 16px);
+	translate: -50% -50%;
+}
+
+.cs-browser-view {
+	position: relative;
+	display: block;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	container-type: size;
+	background: var(--subtle);
+}
+
+/* --- Identity ------------------------------------------------------------ */
+.cs-identity .cs-xl + .cs-xl,
+.cs-identity .cs-xl + .cs-mid {
+	margin-top: var(--cs-block);
+}
+
+.cs-logos {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-rows: clamp(150px, 40vw, 220px);
+	gap: clamp(12px, 1.2vw, 20px);
+}
+
+.cs-logo {
+	position: relative;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	border-radius: var(--cs-radius);
+	box-shadow: var(--cs-hair);
+	container-type: size;
+}
+
+.cs-logo[data-hero] {
+	grid-column: span 2;
+	grid-row: span 2;
+}
+
+@container (min-width: 900px) {
+	.cs-logos {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		grid-auto-rows: clamp(170px, 14vw, 330px);
+	}
+
+	.cs-logo {
+		grid-column: span 3;
+	}
+
+	.cs-logo[data-hero] {
+		grid-column: span 6;
+	}
+
+	.cs-logos[data-count="4"] .cs-logo:last-child {
+		grid-column: span 6;
+	}
+}
+
+.cs-logo-art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.cs-logo-img {
+	display: block;
+	width: 72cqw;
+	height: 38cqh;
+	object-fit: contain;
+}
+
+.cs-logo-mask {
+	display: block;
+	height: 44cqh;
+	max-width: 74cqw;
+	aspect-ratio: var(--ratio);
+	-webkit-mask: var(--mask) center / contain no-repeat;
+	mask: var(--mask) center / contain no-repeat;
+}
+
+.cs-logo[data-hero] .cs-logo-img {
+	width: 56cqw;
+	height: 52cqh;
+}
+
+.cs-logo[data-hero] .cs-logo-mask {
+	height: 54cqh;
+}
+
+/* The wordmark: the mark drawn at the name's full height, from the top of
+   the b to the foot of the y, the two set as one piece (as on byrobbie.com). */
+.cs-logo[data-word] .cs-logo-art {
+	align-items: flex-start;
+	gap: 0.16em;
+	font-size: min(13cqw, 24cqh);
+	line-height: 1;
+}
+
+.cs-logo[data-word] .cs-logo-mask {
+	width: 0.94em;
+	height: 0.94em;
+	margin: 0.105em -0.08em 0 -0.1em;
+}
+
+.cs-logo-word {
+	padding-right: 0.04em;
+	font-weight: 800;
+	letter-spacing: -0.055em;
+	white-space: nowrap;
+}
+
+.cs-logo-note {
+	position: absolute;
+	bottom: clamp(14px, 1.2vw, 22px);
+	left: clamp(16px, 1.4vw, 26px);
+	color: rgb(20 20 20 / 0.6);
+	font-size: clamp(15px, 0.95vw, 18px);
+	font-weight: 500;
+}
+
+.cs-logo[data-dark] .cs-logo-note {
+	color: rgb(255 255 255 / 0.72);
+}
+
+/* The palette. A swatch lifts on hover, and a click copies it. */
+.cs-palette {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+	gap: clamp(24px, 2vw, 32px) clamp(12px, 1.2vw, 20px);
+}
+
+.cs-swatch {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.cs-swatch-chip {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: clamp(140px, 12vw, 300px);
+	padding: 0;
+	border: 0;
+	border-radius: var(--cs-radius);
+	box-shadow:
+		var(--cs-hair),
+		0 24px 44px -32px rgb(20 20 20 / 0.45);
+	cursor: copy;
+	transition:
+		translate 0.45s var(--ease-spring),
+		rotate 0.45s var(--ease-spring),
+		box-shadow 0.3s ease-out;
+}
+
+.cs-swatch-chip:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+.cs-swatch-copy {
+	position: absolute;
+	bottom: 14px;
+	left: 14px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.9);
+	color: var(--ink);
+	font-size: 15px;
+	font-weight: 600;
+	opacity: 0;
+	translate: 0 6px;
+	transition:
+		opacity 0.2s ease-out,
+		translate 0.35s var(--ease-spring);
+}
+
+.cs-swatch-chip:focus-visible .cs-swatch-copy {
+	opacity: 1;
+	translate: 0 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-swatch-chip:hover {
+		box-shadow:
+			var(--cs-hair),
+			0 36px 60px -32px rgb(20 20 20 / 0.5);
+		translate: 0 -6px;
+		rotate: var(--tilt);
+	}
+
+	.cs-swatch-chip:hover .cs-swatch-copy {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+/* "Copied" pops out of the swatch's top edge in the project's accent. */
+.cs-swatch-pop {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	z-index: 2;
+	padding: 8px 16px;
+	border-radius: 999px;
+	background: var(--accent);
+	box-shadow: 0 12px 24px -12px rgb(20 20 20 / 0.5);
+	color: #fff;
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+	pointer-events: none;
+	translate: -50% -50%;
+	animation: cs-copied 1.4s var(--ease-spring) both;
+}
+
+@keyframes cs-copied {
+	0% {
+		opacity: 0;
+		scale: 0.4;
+		rotate: -8deg;
+	}
+	18% {
+		opacity: 1;
+		scale: 1;
+		rotate: -3deg;
+	}
+	80% {
+		opacity: 1;
+		scale: 1;
+		rotate: -3deg;
+	}
+	100% {
+		opacity: 0;
+		scale: 0.9;
+		rotate: -3deg;
+	}
+}
+
+.cs-swatch-name {
+	margin-top: 16px;
+	font-size: clamp(22px, 1.7vw, 32px);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+.cs-swatch-hex {
+	display: flex;
+	flex-direction: column;
+	margin-top: 4px;
+	color: var(--ink);
+	font-size: clamp(16px, 1vw, 19px);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.02em;
+}
+
+.cs-swatch-role {
+	margin-top: 8px;
+	color: var(--ink-muted);
+	font-size: clamp(16px, 1vw, 19px);
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+
+/* Type specimens: a giant Aa beside the face set in itself. */
+.cs-types {
+	display: grid;
+	gap: clamp(12px, 1.2vw, 20px);
+}
+
+.cs-type {
+	display: grid;
+	gap: clamp(8px, 2vw, 32px);
+	align-items: center;
+	padding: clamp(28px, 4vw, 80px);
+	border-radius: var(--cs-radius);
+	background: var(--surface);
+	box-shadow: var(--cs-hair);
+}
+
+@container (min-width: 900px) {
+	.cs-type {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: clamp(32px, 4vw, 96px);
+	}
+}
+
+.cs-type-aa {
+	color: var(--accent);
+	font-size: clamp(132px, 17vw, 420px);
+	line-height: 0.86;
+	letter-spacing: -0.04em;
+}
+
+.cs-type-name {
+	font-size: clamp(30px, 2.8vw, 56px);
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+.cs-type-role {
+	margin-top: 12px;
+	color: var(--ink-muted);
+	font-size: var(--cs-text);
+	line-height: 1.45;
+}
+
+.cs-type-sample {
+	margin-top: clamp(24px, 2.4vw, 44px);
+	color: var(--ink);
+	font-size: clamp(30px, 3.2vw, 68px);
+	line-height: 1.06;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+.cs-type-accent {
+	color: var(--accent);
+}
+
+.cs-type-swap {
+	font-style: italic;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+}
+
+.cs-type-weights {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px clamp(24px, 2.4vw, 44px);
+	margin-top: clamp(24px, 2.4vw, 40px);
+	padding-top: clamp(18px, 1.8vw, 28px);
+	border-top: 1px solid var(--line);
+}
+
+.cs-type-weights li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.cs-type-weight {
+	color: var(--ink);
+	font-size: clamp(28px, 2.2vw, 44px);
+	line-height: 1;
+}
+
+.cs-type-use {
+	color: var(--ink-muted);
+	font-size: clamp(16px, 1vw, 19px);
+}
+
+/* Rules, drawn as the real thing. */
+.cs-rules {
+	--rule-zoom: 1;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+	gap: clamp(20px, 2vw, 32px) clamp(12px, 1.2vw, 20px);
+}
+
+@media (min-width: 1800px) {
+	.cs-rules {
+		--rule-zoom: 1.25;
+	}
+}
+
+@media (min-width: 2400px) {
+	.cs-rules {
+		--rule-zoom: 1.5;
+	}
+}
+
+.cs-rule {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.cs-rule-stage {
+	display: grid;
+	place-items: center;
+	height: clamp(150px, 12vw, 280px);
+	border-radius: var(--cs-radius);
+	background: var(--stage-pastel);
+}
+
+.cs-rule-shape {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	white-space: nowrap;
+}
+
+.cs-rule-shape[data-kind="pill"],
+.cs-rule-shape[data-kind="box"]:not(:empty) {
+	height: calc(45px * var(--rule-zoom));
+	padding-inline: calc(22px * var(--rule-zoom));
+	font-size: calc(15px * var(--rule-zoom));
+	box-shadow: 0 10px 22px -14px rgb(20 20 20 / 0.5);
+}
+
+.cs-rule-shape[data-kind="pill"]:only-child:not(:empty) {
+	min-width: calc(45px * var(--rule-zoom));
+}
+
+.cs-rule-shape[data-kind="box"]:empty {
+	width: 62%;
+	height: 58%;
+	box-shadow: 0 18px 34px -22px rgb(20 20 20 / 0.5);
+}
+
+.cs-rule-shape[data-kind="target"] {
+	width: calc(44px * var(--rule-zoom));
+	height: calc(44px * var(--rule-zoom));
+	border: 2px dashed color-mix(in oklab, var(--ink) 45%, transparent);
+	border-radius: calc(10px * var(--rule-zoom));
+	color: var(--ink);
+	font-size: calc(14px * var(--rule-zoom));
+}
+
+.cs-rule-label {
+	color: var(--ink);
+	font-size: var(--cs-small);
+	font-weight: 600;
+	line-height: 1.3;
+	text-wrap: pretty;
+}
+
+/* A light and dark pair of one screen. */
+.cs-themes {
+	margin-inline: auto;
+}
+
+.cs-themes-pair {
+	display: flex;
+	justify-content: center;
+	gap: clamp(20px, 4vw, 72px);
+	padding-bottom: 28px;
+}
+
+.cs-themes-pair .cs-phone {
+	width: clamp(140px, 22vw, 380px);
+	rotate: -2.5deg;
+}
+
+.cs-themes-pair .cs-phone + .cs-phone {
+	rotate: 2.5deg;
+	translate: 0 28px;
+}
+
+.cs-themes .cs-caption {
+	margin-top: clamp(28px, 3vw, 48px);
+}
+
+/* --- Flow: real screens in a draggable rail ---------------------------- */
+.cs-flow-rail {
+	--flow-w: clamp(220px, 19vw, 420px);
+	gap: clamp(24px, 2.6vw, 48px);
+	padding-top: 16px;
+	list-style: none;
+}
+
+.cs-flow-step {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: clamp(16px, 1.4vw, 24px);
+	width: var(--flow-w);
+	scroll-snap-align: start;
+}
+
+/* A page matches the phones' height. */
+.cs-flow-step[data-frame="page"] {
+	width: calc(var(--flow-w) * 1.68);
+}
+
+.cs-flow-open {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: zoom-in;
+	transition: translate 0.5s var(--ease-spring);
+}
+
+.cs-flow-open:focus-visible {
+	border-radius: 14%;
+	outline: 2px solid var(--ink);
+	outline-offset: 6px;
+}
+
+.cs-flow-step[data-frame="page"] .cs-flow-open:focus-visible {
+	border-radius: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-flow-open:hover {
+		translate: 0 -8px;
+	}
+}
+
+.cs-page {
+	display: block;
+	overflow: hidden;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.1),
+		0 34px 64px -30px rgb(20 20 20 / 0.45);
+}
+
+.cs-flow-caption {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	color: var(--ink);
+	font-size: var(--cs-small);
+	font-weight: 600;
+	line-height: 1.3;
+	text-wrap: balance;
+}
+
+/* --- Scroll: a long page going by inside its frames --------------------- */
+.cs-scroll-track {
+	position: relative;
+	height: 300vh;
+	view-timeline: --cs-scroll block;
+}
+
+.cs-scroll-sticky {
+	position: sticky;
+	top: var(--nav-offset);
+	display: grid;
+	place-items: center;
+	height: calc(100svh - var(--nav-offset));
+	padding: 12px var(--cs-pad) 40px;
+}
+
+.cs-scroll-stage {
+	position: relative;
+	width: min(
+		100%,
+		calc(var(--cs-xl-max) + 120px),
+		calc((100svh - var(--nav-offset) - 110px) * 1.86)
+	);
+}
+
+.cs-scroll-browser {
+	width: 84%;
+}
+
+.cs-scroll-phone {
+	position: absolute;
+	right: 0;
+	bottom: -5%;
+	width: 20%;
+}
+
+.cs-scroll-phone .cs-phone-screen {
+	aspect-ratio: 390 / 844;
+	container-type: size;
+}
+
+.cs-scroll-window {
+	display: block;
+	height: 100%;
+	overflow: hidden;
+	outline: none;
+}
+
+.cs-scroll-window:focus-visible {
+	box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.cs-scroll-shot {
+	display: block;
+	width: 100%;
+	height: auto;
+	will-change: translate;
+	animation: cs-scroll-y linear both;
+	animation-timeline: --cs-scroll;
+	animation-range: contain 0% contain 100%;
+}
+
+@keyframes cs-scroll-y {
+	from {
+		translate: 0 0;
+	}
+	to {
+		translate: 0 calc(100cqh - 100%);
+	}
+}
+
+@supports not (animation-timeline: view()) {
+	.cs-scroll-shot {
+		animation: none;
+		translate: 0 calc((100cqh - 100%) * var(--p, 0));
+	}
+}
+
+@media (max-width: 767px) {
+	.cs-scroll-track {
+		height: 240vh;
+	}
+
+	.cs-scroll-browser {
+		display: none;
+	}
+
+	.cs-scroll-stage {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+	}
+
+	.cs-scroll-phone {
+		position: static;
+		width: min(66vw, calc((100svh - var(--nav-offset) - 70px) * 0.44));
+	}
+}
+
+/* --- Details: an annotated bento of close crops ------------------------- */
+.cs-bento {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: clamp(12px, 1.2vw, 20px);
+	list-style: none;
+}
+
+.cs-tile {
+	display: flex;
+	min-width: 0;
+}
+
+@container (min-width: 900px) {
+	.cs-bento {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		grid-auto-flow: dense;
+		grid-auto-rows: clamp(240px, 21vw, 520px);
+	}
+
+	.cs-tile[data-span="4"] {
+		grid-column: span 4;
+	}
+
+	.cs-tile[data-span="5"] {
+		grid-column: span 5;
+	}
+
+	.cs-tile[data-span="6"] {
+		grid-column: span 6;
+	}
+
+	.cs-tile[data-span="7"] {
+		grid-column: span 7;
+	}
+
+	.cs-tile[data-span="8"] {
+		grid-column: span 8;
+	}
+
+	.cs-tile[data-span="12"] {
+		grid-column: span 12;
+	}
+
+	.cs-tile[data-tall] {
+		grid-row: span 2;
+	}
+}
+
+.cs-tile-card {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	padding: clamp(18px, 1.8vw, 36px);
+	border: 0;
+	border-radius: var(--cs-radius);
+	background: var(--stage-pastel);
+	color: inherit;
+	text-align: left;
+	cursor: zoom-in;
+	transition:
+		translate 0.45s var(--ease-spring),
+		rotate 0.45s var(--ease-spring),
+		box-shadow 0.3s ease-out;
+}
+
+.cs-tile-card:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-tile-card:hover {
+		box-shadow: 0 40px 80px -40px rgb(20 20 20 / 0.35);
+		translate: 0 -6px;
+		rotate: var(--tilt);
+	}
+}
+
+.cs-tile-media {
+	position: relative;
+	display: block;
+	flex: 1;
+	min-height: 0;
+}
+
+/* Contained: the crop shows whole at its own ratio, centred in its tile. */
+.cs-tile-img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: 100%;
+	margin: auto;
+	border-radius: clamp(8px, 0.8vw, 14px);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.08),
+		0 22px 44px -26px rgb(20 20 20 / 0.45);
+}
+
+@container (max-width: 899px) {
+	.cs-tile-media {
+		flex: none;
+		aspect-ratio: var(--ratio);
+	}
+}
+
+.cs-tile-caption {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.55em;
+	margin-top: clamp(16px, 1.4vw, 24px);
+	color: var(--ink);
+	font-size: var(--cs-small);
+	font-weight: 600;
+	line-height: 1.3;
+	text-wrap: balance;
+}
+
+/* The dot sits centred on the first line. */
+.cs-tile-dot {
+	flex: none;
+	width: 0.5em;
+	height: 0.5em;
+	margin-top: 0.4em;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
+/* --- Photos: an editorial essay ----------------------------------------- */
+.cs-essay {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(10px, 1.1vw, 20px);
+}
+
+.cs-essay-row {
+	display: flex;
+	gap: clamp(10px, 1.1vw, 20px);
+}
+
+.cs-essay-photo {
+	position: relative;
+	flex: var(--ratio) 1 0;
+	min-width: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: clamp(14px, 1.3vw, 24px);
+	background: var(--subtle);
+	cursor: zoom-in;
+}
+
+.cs-essay-photo img {
+	transition: scale 0.9s var(--ease-out-quint);
+}
+
+.cs-essay-photo:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-essay-photo:hover img {
+		scale: 1.035;
+	}
+}
+
+@media (max-width: 767px) {
+	.cs-essay-row:not([data-pair]) {
+		flex-direction: column;
+	}
+
+	.cs-essay-row:not([data-pair]) .cs-essay-photo {
+		flex: none;
+	}
+}
+
+/* --- Anatomy: numbered hotspots and their key ---------------------------- */
+.cs-anatomy-grid {
+	display: grid;
+	gap: clamp(24px, 3vw, 64px);
+	align-items: center;
+}
+
+@container (min-width: 1000px) {
+	.cs-anatomy-grid {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+}
+
+.cs-anatomy-panel {
+	padding: clamp(18px, 3.4vw, 72px);
+	border-radius: clamp(28px, 3vw, 56px);
+	background: var(--stage-pastel);
+}
+
+.cs-anatomy-figure {
+	position: relative;
+}
+
+.cs-anatomy-figure > img,
+.cs-anatomy-footer img {
+	border-radius: clamp(6px, 0.7vw, 12px);
+	box-shadow:
+		0 1px 2px rgb(20 20 20 / 0.08),
+		0 30px 60px -34px rgb(20 20 20 / 0.45);
+}
+
+.cs-spot {
+	position: absolute;
+	top: var(--y);
+	left: var(--x);
+	display: grid;
+	place-items: center;
+	width: clamp(22px, 1.9vw, 42px);
+	height: clamp(22px, 1.9vw, 42px);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow:
+		0 0 0 clamp(3px, 0.25vw, 5px) rgb(255 255 255 / 0.95),
+		0 10px 22px -8px rgb(20 20 20 / 0.55);
+	color: #fff;
+	cursor: pointer;
+	font-family: var(--font-display);
+	font-size: clamp(12px, 0.85vw, 18px);
+	font-weight: 800;
+	translate: -50% -50%;
+	transition: scale 0.45s var(--ease-spring);
+}
+
+.cs-spot::before {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: var(--accent);
+	content: "";
+	opacity: 0;
+	z-index: -1;
+}
+
+.cs-spot[data-active] {
+	scale: 1.18;
+}
+
+.cs-spot[data-active]::before {
+	animation: cs-ping 1.8s ease-out infinite;
+}
+
+.cs-spot:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cs-spot:hover {
+		scale: 1.18;
+	}
+}
+
+.cs-anatomy-footer {
+	margin-top: clamp(16px, 1.8vw, 32px);
+}
+
+.cs-anatomy-footer figcaption {
+	margin-top: 14px;
+	color: color-mix(in oklab, var(--ink) 74%, transparent);
+	font-size: var(--cs-small);
+	text-align: center;
+}
+
+.cs-key {
+	--key-size: clamp(22px, 1.8vw, 34px);
+	--key-indent: calc(16px + 14px + var(--key-size) * 1.15);
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.cs-key-item {
+	border-radius: 22px;
+	transition: background-color 0.3s ease-out;
+}
+
+.cs-key-item[data-active] {
+	background: var(--surface);
+	box-shadow: var(--cs-hair);
+}
+
+.cs-key-button {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	width: 100%;
+	padding: 14px 16px;
+	border: 0;
+	border-radius: 22px;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+	text-align: left;
+}
+
+.cs-key-button:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.cs-key-n {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: calc(var(--key-size) * 1.15);
+	height: calc(var(--key-size) * 1.15);
+	border: 2px solid var(--accent);
+	border-radius: 50%;
+	color: var(--accent);
+	font-family: var(--font-display);
+	font-size: calc(var(--key-size) * 0.58);
+	font-weight: 800;
+	transition:
+		background-color 0.3s ease-out,
+		color 0.3s ease-out;
+}
+
+.cs-key-item[data-active] .cs-key-n {
+	background: var(--accent);
+	color: #fff;
+}
+
+.cs-key-title {
+	font-size: var(--key-size);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+.cs-key-note {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.45s var(--ease-out-quint);
+}
+
+.cs-key-item[data-active] .cs-key-note {
+	grid-template-rows: 1fr;
+}
+
+.cs-key-note p {
+	min-height: 0;
+	overflow: hidden;
+	padding-inline: var(--key-indent) 20px;
+	color: var(--ink-muted);
+	font-size: var(--cs-text);
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+.cs-key-item[data-active] .cs-key-note p {
+	padding-bottom: 18px;
+}
+
+/* --- States: one control through its states, and a live ring ------------ */
+.cs-states-grid {
+	display: grid;
+	gap: clamp(12px, 1.2vw, 20px);
+}
+
+@container (min-width: 1000px) {
+	.cs-states-grid {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+}
+
+.cs-states-live {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: clamp(24px, 3.4vw, 72px);
+	border-radius: var(--cs-radius);
+	background: var(--surface);
+	box-shadow: var(--cs-hair);
+}
+
+.cs-ring {
+	width: min(100%, clamp(280px, 34vw, 640px));
+	aspect-ratio: 1;
+	touch-action: pan-y;
+}
+
+.cs-ring-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.cs-ring-bars line {
+	stroke: var(--accent);
+	stroke-linecap: round;
+	stroke-width: 3.4;
+	opacity: 0.9;
+}
+
+.cs-ring-glow,
+.cs-ring-button {
+	fill: var(--accent);
+}
+
+.cs-ring-stop {
+	fill: #fff;
+}
+
+.cs-states-live .cs-caption {
+	max-width: 30ch;
+}
+
+.cs-states-list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(10px, 1.2vw, 20px);
+	list-style: none;
+}
+
+@container (min-width: 1000px) {
+	.cs-states-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.cs-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding: clamp(14px, 1.8vw, 32px);
+	border-radius: var(--cs-radius);
+	background: var(--stage-pastel);
+}
+
+@container (min-width: 1000px) {
+	.cs-state {
+		flex-direction: row;
+		gap: clamp(20px, 2vw, 36px);
+	}
+}
+
+.cs-state-media {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 100%;
+	max-width: clamp(96px, 10vw, 220px);
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 50%;
+	background: #fff;
+}
+
+/* One scale for every state, inset so the ring clears the circle. */
+.cs-state-img {
+	display: block;
+	width: calc(var(--w) * 0.9);
+	height: auto;
+}
+
+.cs-state-caption {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	color: var(--ink);
+	font-size: var(--cs-small);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+@media (max-width: 767px) {
+	.cs-state-caption {
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		text-align: center;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Throwable pieces (components/motion/use-throwable): grab, drag, throw
+   ------------------------------------------------------------------------- */
+
+.throwable {
+	position: relative;
+	display: block;
+}
+
+.throwable[data-throwable] {
+	pointer-events: auto;
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Keeps small pieces at least 44px to grab. */
+.throwable[data-throwable]::before {
+	position: absolute;
+	inset: -12px;
+	content: "";
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.throwable[data-throwable] {
+		cursor: grab;
+	}
+
+	.throwable[data-throw-held] {
+		cursor: grabbing;
+	}
+}
+
+.throwable[data-throw-held] {
+	filter: drop-shadow(0 22px 24px rgb(20 20 20 / 0.24));
+}
+
+/* Lifted above its neighbours (still under the nav and overlays). */
+:has(> .throwable[data-throw-active]) {
+	z-index: 40;
+}
+
+/* Idle drift and twinkle hold still while a piece is away from home. */
+.throwable[data-throw-active] * {
+	/* biome-ignore lint/complexity/noImportantStyles: must beat every child's animation shorthand. */
+	animation-play-state: paused !important;
+}
+
+.throw-hint {
+	animation: throw-hint 0.6s var(--ease-out-quint);
+}
+
+@keyframes throw-hint {
+	0%,
+	100% {
+		rotate: 0deg;
+	}
+	25% {
+		rotate: -9deg;
+	}
+	55% {
+		rotate: 7deg;
+	}
+	80% {
+		rotate: -3deg;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   Legacy pages (resume, projects, photography)
+   ------------------------------------------------------------------------- */
+
 @keyframes bento-in {
 	from {
-		opacity: 0;
+		opacity: 0.001;
 		transform: translateY(10px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes page-header-in {
-	from {
-		opacity: 0;
-		transform: translateY(6px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes resume-in {
-	from {
-		opacity: 0;
-		transform: translateY(8px);
-		filter: blur(2px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-		filter: blur(0);
-	}
-}
-
-@keyframes hero-copy-in {
-	from {
-		opacity: 0;
-		transform: translateY(8px);
 	}
 	to {
 		opacity: 1;
@@ -80,114 +5062,10 @@ html {
 	animation-fill-mode: both;
 }
 
-.bento-card-tilt {
-	transform: perspective(1000px) rotateX(var(--rx, 0deg))
-		rotateY(var(--ry, 0deg)) scale(calc(var(--lift, 1) * 1.007));
-	transition: transform 0.22s ease-out;
-	backface-visibility: hidden;
-}
-
-.animate-page-header {
-	animation: page-header-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-resume-in {
-	animation: resume-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
-	animation-delay: var(--resume-delay, 0s);
-}
-
-.animate-hero-copy {
-	animation: hero-copy-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-	animation-delay: var(--hero-delay, 0s);
-}
-
-/* Must stay below the rules above: a media query adds no specificity, so these
-   overrides only win by being later in the cascade. */
-@media (prefers-reduced-motion: reduce) {
-	.animate-bento-in {
-		animation: none;
-		opacity: 1;
-		transform: none;
-	}
-
-	.animate-resume-in {
-		animation: none;
-		opacity: 1;
-		transform: none;
-		filter: none;
-	}
-
-	.animate-page-header {
-		animation: none;
-		opacity: 1;
-		transform: none;
-	}
-
-	.animate-hero-copy {
-		animation: none;
-		opacity: 1;
-		transform: none;
-	}
-
-	.bento-card-tilt {
-		transform: none;
-		transition: none;
-	}
-}
-
-.route-stage {
-	position: relative;
-	min-height: 100%;
-	isolation: isolate;
-}
-
-.route-content {
-	will-change: transform, opacity;
-}
-
-.route-stage--covering .route-content {
-	animation: route-content-out 0.46s cubic-bezier(0.32, 0, 0.7, 0.12) both;
-}
-
-.route-stage--revealing .route-content {
-	animation: route-content-in 0.72s cubic-bezier(0.2, 1, 0.32, 1) both;
-}
-
-.route-stage--covering .route-content--forward {
-	animation: route-content-forward-out 0.46s cubic-bezier(0.32, 0, 0.7, 0.12)
-		both;
-}
-
-.route-stage--revealing .route-content--forward {
-	animation: route-content-forward-in 0.72s cubic-bezier(0.2, 1, 0.32, 1) both;
-}
-
-.route-stage--covering .route-content--backward {
-	animation: route-content-backward-out 0.46s cubic-bezier(0.32, 0, 0.7, 0.12)
-		both;
-}
-
-.route-stage--revealing .route-content--backward {
-	animation: route-content-backward-in 0.72s cubic-bezier(0.2, 1, 0.32, 1) both;
-}
-
-.case-study-mount {
-	animation: case-study-rise 0.9s var(--ease-out-quint) both;
-}
-
-.case-study-mount-line {
-	animation: case-study-line 0.9s var(--ease-out-quint) both;
-}
-
-[data-rv-pending] {
-	opacity: 0;
-	transform: translateY(18px);
-}
-
 /* Photo grid items wait for the observer in `use-staggered-reveal` to hand them
    a batch-relative `--bento-delay`. */
 [data-photo-pending] {
-	opacity: 0;
+	opacity: 0.001;
 	transform: translateY(12px);
 }
 
@@ -217,210 +5095,10 @@ html {
 	background: linear-gradient(
 		90deg,
 		transparent,
-		rgba(255, 255, 255, 0.06),
+		rgb(255 255 255 / 0.6),
 		transparent
 	);
 	animation: photo-shimmer 1.6s ease-in-out infinite;
-}
-
-.ambient-blob-a {
-	animation: ambient-drift-a 52s ease-in-out infinite alternate;
-}
-
-.ambient-blob-b {
-	animation: ambient-drift-b 64s ease-in-out infinite alternate;
-}
-
-.animate-ping-dot {
-	animation: ping-dot 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.cs-nav-badge {
-	transition:
-		transform 0.7s var(--ease-out-quint),
-		opacity 0.55s var(--ease-out-quint),
-		filter 0.55s var(--ease-out-quint);
-	will-change: transform, opacity;
-}
-
-.cs-nav-badge--hidden {
-	transform: translateY(2.75rem) scale(0.98);
-	opacity: 0;
-	filter: blur(3px);
-}
-
-.cs-nav-badge--visible {
-	transform: translateY(0) scale(1);
-	opacity: 1;
-	filter: blur(0);
-}
-
-.route-stage--covering .case-study-page #heroSticky,
-.route-stage--covering .case-study-page #railSticky {
-	position: static;
-}
-
-.resume-page .animate-bento-in {
-	animation-duration: 0.68s;
-}
-
-.bento-border-glow {
-	padding: 1px;
-	background:
-		radial-gradient(
-			ellipse 145% 145% at var(--mx, 50%) var(--my, 50%),
-			rgba(255, 255, 255, 0.31),
-			rgba(255, 255, 255, 0.105) 44%,
-			transparent 73%
-		),
-		radial-gradient(
-			ellipse 125% 125% at 50% 50%,
-			transparent 66%,
-			rgba(255, 255, 255, 0.125) 100%
-		);
-	-webkit-mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	-webkit-mask-composite: xor;
-	mask:
-		linear-gradient(#fff 0 0) content-box,
-		linear-gradient(#fff 0 0);
-	mask-composite: exclude;
-}
-
-.dock-magnify {
-	transform: translate3d(0, 0, 0) scale(1);
-	transform-origin: 50% 100%;
-	color: #a3a3a3;
-	transition:
-		transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-		color 0.35s ease;
-	backface-visibility: hidden;
-}
-
-.dock-magnify:hover {
-	transform: translate3d(0, 0, 0) scale(1.19565217);
-	color: #ffffff;
-}
-
-.adaptive-contrast {
-	color: #fff;
-	mix-blend-mode: difference;
-	text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
-}
-
-@keyframes route-content-out {
-	from {
-		opacity: 1;
-		transform: translateY(0);
-	}
-	to {
-		opacity: 0;
-		transform: translateY(-26vh);
-	}
-}
-
-@keyframes route-content-in {
-	from {
-		opacity: 0.9;
-		transform: translateY(26vh);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes route-content-forward-out {
-	from {
-		opacity: 1;
-		transform: translateY(0);
-	}
-	to {
-		opacity: 0;
-		transform: translateY(-26vh);
-	}
-}
-
-@keyframes route-content-forward-in {
-	from {
-		opacity: 0.9;
-		transform: translateY(26vh);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes route-content-backward-out {
-	from {
-		opacity: 1;
-		transform: translateY(0);
-	}
-	to {
-		opacity: 0;
-		transform: translateY(26vh);
-	}
-}
-
-@keyframes route-content-backward-in {
-	from {
-		opacity: 0.9;
-		transform: translateY(-26vh);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes case-study-rise {
-	from {
-		opacity: 0;
-		transform: translateY(16px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes case-study-line {
-	from {
-		opacity: 0;
-		transform: translateY(105%);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes ambient-drift-a {
-	from {
-		transform: translate(0, 0) scale(1);
-	}
-	to {
-		transform: translate(5vw, 7vw) scale(1.12);
-	}
-}
-
-@keyframes ambient-drift-b {
-	from {
-		transform: translate(0, 0) scale(1);
-	}
-	to {
-		transform: translate(-6vw, -5vw) scale(1.08);
-	}
-}
-
-@keyframes ping-dot {
-	75%,
-	100% {
-		transform: scale(2.4);
-		opacity: 0;
-	}
 }
 
 @keyframes photo-shimmer {
@@ -460,57 +5138,140 @@ html {
 	animation: lightbox-magnify 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* -------------------------------------------------------------------------
+   Reduced motion: everything still and instant. Must stay last, since a media
+   query adds no specificity and these only win by coming later.
+   ------------------------------------------------------------------------- */
+
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion has to beat every animation shorthand and inline delay. */
 @media (prefers-reduced-motion: reduce) {
-	.dock-magnify {
+	:root {
 		transition: none;
 	}
 
-	.lightbox-backdrop-in,
-	.lightbox-magnify {
-		animation: none;
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0s !important;
+		transition-delay: 0s !important;
+		animation-duration: 0s !important;
+		animation-delay: 0s !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
 	}
 
-	.route-stage--covering .route-content,
-	.route-stage--revealing .route-content,
-	.route-stage--covering .route-content--forward,
-	.route-stage--revealing .route-content--forward,
-	.route-stage--covering .route-content--backward,
-	.route-stage--revealing .route-content--backward {
-		animation: none;
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
 	}
 
-	.case-study-mount,
-	.case-study-mount-line,
-	[data-rv-pending],
+	[data-reveal],
 	[data-photo-pending],
 	[data-photo-revealed],
-	.ambient-blob-a,
-	.ambient-blob-b,
-	.animate-ping-dot {
-		animation: none;
-		transition: none;
-		opacity: 1;
-		transform: none;
+	.animate-bento-in {
+		animation: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+		filter: none !important;
+	}
+
+	.hero-word,
+	.enter-soft,
+	.work-grid > .work-tile,
+	.nav-mark-glyph,
+	.portrait-pill,
+	.hero-star,
+	.hero-mark,
+	.hero-star-glyph,
+	.hero-mark-glyph,
+	.closing-deco-glyph,
+	.closing-good:hover {
+		animation: none !important;
+	}
+
+	.closing .closing-word,
+	.closing .closing-rise,
+	.closing .closing-star,
+	.closing .closing-mark {
+		animation: none !important;
+		opacity: 1 !important;
+	}
+
+	.wave-follower,
+	.confetti {
+		display: none;
+	}
+
+	.photo-skeleton::after {
+		animation: none !important;
+	}
+
+	.work-flourish {
+		display: none !important;
+	}
+
+	/* Case studies: the stage sits still, nothing waits to appear. */
+	.cs-drift,
+	.cs-piece-body,
+	.cs-stage-client,
+	.cs-word-inner,
+	.cs-stage-tagline,
+	.cs-stage-ground,
+	.cs-stage-anchor,
+	.cs-glance,
+	.cs-num,
+	.cs-live-dot::after,
+	.throw-hint {
+		animation: none !important;
+	}
+
+	.cs-steps .cs-step,
+	.cs-count[data-count] {
+		opacity: 1 !important;
+		animation: none !important;
+		translate: none !important;
+	}
+
+	.cs-drag-pill {
+		display: none;
+	}
+
+	/* Design sections: nothing tilts or pings, and the long captures become
+	   frames you scroll yourself. */
+	.cs-swatch-pop,
+	.cs-spot[data-active]::before {
+		animation: none !important;
+	}
+
+	.cs-swatch-chip:hover,
+	.cs-tile-card:hover {
+		rotate: none;
+	}
+
+	.cs-scroll-track {
+		height: auto;
+	}
+
+	.cs-scroll-sticky {
+		position: static;
+		height: auto;
+		padding-block: 0;
+	}
+
+	.cs-scroll-shot {
+		animation: none !important;
+		translate: none !important;
+	}
+
+	.cs-scroll-window {
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 
 	.photo-filter-pill,
 	.photo-filter-pill[data-ready] {
-		transition: none;
 		opacity: 1;
-	}
-
-	.photo-skeleton::after {
-		animation: none;
-	}
-
-	.cs-nav-badge {
-		transition: none;
-	}
-
-	.cs-nav-badge--hidden,
-	.cs-nav-badge--visible {
-		transform: none;
-		opacity: 1;
-		filter: none;
 	}
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: end of the reduced-motion block. */

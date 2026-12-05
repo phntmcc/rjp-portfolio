@@ -1,3 +1,10 @@
+-- NOTE: 003_security_hardening.sql supersedes the policies below. It drops
+-- the "authenticated can insert/update photos" and "authenticated can
+-- upload/update photo objects" policies, replaces "public can read photo
+-- objects" with a read policy limited to published prefixes, and swaps
+-- table-wide select for column-level grants. Run 003 after this file; if you
+-- re-run this file, run 003 again afterwards.
+
 create extension if not exists "pgcrypto";
 
 create table if not exists public.photos (

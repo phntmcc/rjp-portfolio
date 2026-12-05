@@ -1,47 +1,32 @@
-import { ScrollReveal } from "@/components/case-study/scroll-reveal";
-import { CaseStudySectionHeader } from "@/components/case-study/section-header";
+import { Reveal } from "@/components/motion/reveal";
 import type { CaseStudyBriefSection } from "@/content/case-studies/types";
 
-type BriefSectionProps = {
-	section: CaseStudyBriefSection;
-	index: string;
-};
-
-export function BriefSection({ section, index }: BriefSectionProps) {
+/** The pull line, with its highlight phrase set in a pastel pill. */
+function Pull({ text, highlight }: { text: string; highlight?: string }) {
+	const at = highlight ? text.indexOf(highlight) : -1;
+	if (!highlight || at === -1) return <>{text}</>;
 	return (
-		<section
-			id={`sec-${section.id}`}
-			data-screen-label={section.label}
-			className="pt-12"
-		>
-			<ScrollReveal revealKey="brief">
-				<CaseStudySectionHeader
-					index={index}
-					label={section.label}
-					className="mb-6"
-				/>
-				<p className="max-w-[760px] font-serif text-[clamp(24px,2.3vw,32px)] leading-snug text-white">
-					{section.pull}
+		<>
+			{text.slice(0, at)}
+			<span className="cs-pull-pill">{highlight}</span>
+			{text.slice(at + highlight.length)}
+		</>
+	);
+}
+
+export function BriefSection({ section }: { section: CaseStudyBriefSection }) {
+	return (
+		<section id={`sec-${section.id}`} className="cs-section cs-brief">
+			<h2 className="sr-only">{section.label}</h2>
+			<Reveal className="cs-mid">
+				<p className="cs-pull font-display">
+					<Pull text={section.pull} highlight={section.pullHighlight} />
 				</p>
-				<div className="mt-8 grid max-w-[860px] grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-8">
-					<div className="flex flex-col gap-2">
-						<span className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
-							The situation
-						</span>
-						<p className="text-sm leading-relaxed text-neutral-400">
-							{section.situation}
-						</p>
-					</div>
-					<div className="flex flex-col gap-2">
-						<span className="font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
-							The ask
-						</span>
-						<p className="text-sm leading-relaxed text-neutral-400">
-							{section.ask}
-						</p>
-					</div>
-				</div>
-			</ScrollReveal>
+			</Reveal>
+			<Reveal delay={0.06} className="cs-col cs-prose">
+				<p>{section.situation}</p>
+				<p>{section.ask}</p>
+			</Reveal>
 		</section>
 	);
 }

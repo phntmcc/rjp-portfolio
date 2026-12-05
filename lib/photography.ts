@@ -1,11 +1,8 @@
+import { revalidatePath } from "next/cache";
 import { type PhotoVariants, parsePhotoVariants } from "@/lib/photo-variants";
 import {
 	DEFAULT_PHOTO_HEIGHT,
 	DEFAULT_PHOTO_WIDTH,
-	HOME_CANDIDATE_LIMIT,
-	HOME_RANDOM_POOL_SIZE,
-	HOME_RATIO_TOLERANCE,
-	HOME_TARGET_RATIO,
 	PHOTOGRAPHY_MAX_PAGE_SIZE,
 	PHOTOGRAPHY_PAGE_SIZE,
 } from "@/lib/photography-constants";
@@ -28,21 +25,6 @@ type PhotoRow = {
 	blur_data_url: string | null;
 	variants: unknown;
 	created_at: string;
-};
-
-type HomePhotoRow = {
-	id: string;
-	location_name: string;
-	shot_at: string | null;
-	iso: string | null;
-	aperture: string | null;
-	shutter_speed: string | null;
-	thumb_url: string;
-	display_url: string;
-	width: number | null;
-	height: number | null;
-	blur_data_url: string | null;
-	variants: unknown;
 };
 
 export type PhotographyPhoto = {
@@ -68,21 +50,8 @@ export type PhotographyPhoto = {
 export type PhotographyLocation = {
 	slug: string;
 	name: string;
-};
-
-export type HomePhotographyPhoto = {
-	id: string;
-	imageSrc: string;
-	imageSrcLightbox: string;
-	width: number;
-	height: number;
-	place: string;
-	date: string;
-	iso: string;
-	aperture: string;
-	shutterSpeed: string;
-	blurDataUrl: string | null;
-	variants: PhotoVariants | null;
+	/** Photos shot there. */
+	count: number;
 };
 
 export type PhotographyPhotoPage = {
@@ -90,6 +59,28 @@ export type PhotographyPhotoPage = {
 	hasMore: boolean;
 	nextOffset: number;
 };
+
+/**
+ * Pages that bake recent photos into static HTML (the work grid's photo card).
+ * They regenerate hourly, and right away after an admin upload.
+ */
+const STATIC_PHOTO_PAGES = ["/", "/projects"] as const;
+
+export function revalidatePhotoPages() {
+	for (const path of STATIC_PHOTO_PAGES) revalidatePath(path);
+}
+
+/**
+ * The public client, or null when Supabase isn't configured (a CI build), so
+ * static pages still prerender, just without photos.
+ */
+function getPublicClient() {
+	try {
+		return createSupabasePublicServerClient();
+	} catch {
+		return null;
+	}
+}
 
 const shotDateFormatter = new Intl.DateTimeFormat("en-US", {
 	month: "long",
@@ -141,7 +132,10 @@ export async function getPhotographyPhotosPage({
 		1,
 		Math.min(PHOTOGRAPHY_MAX_PAGE_SIZE, Math.floor(limit)),
 	);
-	const supabase = createSupabasePublicServerClient();
+	const supabase = getPublicClient();
+	if (!supabase) {
+		return { photos: [], hasMore: false, nextOffset: safeOffset };
+	}
 	let query = supabase
 		.from("photos")
 		.select(
@@ -176,23 +170,9 @@ export async function getPhotographyPhotosPage({
 	};
 }
 
-export async function getPhotographyPhotos(locationSlug?: string) {
-	const photos: PhotographyPhoto[] = [];
-	let offset = 0;
-	let hasMore = true;
-
-	while (hasMore) {
-		const page = await getPhotographyPhotosPage({ locationSlug, offset });
-		photos.push(...page.photos);
-		offset = page.nextOffset;
-		hasMore = page.hasMore;
-	}
-
-	return photos;
-}
-
 export async function getPhotographyLocations() {
-	const supabase = createSupabasePublicServerClient();
+	const supabase = getPublicClient();
+	if (!supabase) return [] as PhotographyLocation[];
 	const { data, error } = await supabase
 		.from("photos")
 		.select("location_name,location_slug")
@@ -202,75 +182,20 @@ export async function getPhotographyLocations() {
 		return [] as PhotographyLocation[];
 	}
 
-	const deduped = new Map<string, string>();
+	const deduped = new Map<string, PhotographyLocation>();
 	for (const item of data) {
 		if (!item.location_slug || !item.location_name) continue;
-		if (!deduped.has(item.location_slug)) {
-			deduped.set(item.location_slug, item.location_name);
+		const existing = deduped.get(item.location_slug);
+		if (existing) {
+			existing.count += 1;
+		} else {
+			deduped.set(item.location_slug, {
+				slug: item.location_slug,
+				name: item.location_name,
+				count: 1,
+			});
 		}
 	}
 
-	return [...deduped.entries()].map(([slug, name]) => ({ slug, name }));
-}
-
-function mapToHomePhoto(row: HomePhotoRow): HomePhotographyPhoto {
-	return {
-		id: row.id,
-		imageSrc: row.thumb_url,
-		imageSrcLightbox: row.display_url,
-		width: row.width ?? DEFAULT_PHOTO_WIDTH,
-		height: row.height ?? DEFAULT_PHOTO_HEIGHT,
-		place: row.location_name,
-		date: formatShotAtLabel(row.shot_at),
-		iso: row.iso ?? "N/A",
-		aperture: row.aperture ?? "N/A",
-		shutterSpeed: row.shutter_speed ?? "N/A",
-		blurDataUrl: row.blur_data_url,
-		variants: parsePhotoVariants(row.variants),
-	};
-}
-
-function byClosestRatioToHome(a: HomePhotoRow, b: HomePhotoRow) {
-	const aRatio = (a.width ?? 1) / (a.height ?? 1);
-	const bRatio = (b.width ?? 1) / (b.height ?? 1);
-	return (
-		Math.abs(aRatio - HOME_TARGET_RATIO) - Math.abs(bRatio - HOME_TARGET_RATIO)
-	);
-}
-
-export async function getRandomHomePhotographyPhoto() {
-	const supabase = createSupabasePublicServerClient();
-	const { data, error } = await supabase
-		.from("photos")
-		.select(
-			"id,location_name,shot_at,iso,aperture,shutter_speed,thumb_url,display_url,width,height,blur_data_url,variants",
-		)
-		.not("width", "is", null)
-		.not("height", "is", null)
-		.limit(HOME_CANDIDATE_LIMIT);
-
-	if (error || !data || data.length === 0) {
-		return null;
-	}
-
-	const rows = data as HomePhotoRow[];
-	const ratioMatched = rows.filter((row) => {
-		if (!row.width || !row.height) return false;
-		const ratio = row.width / row.height;
-		return Math.abs(ratio - HOME_TARGET_RATIO) <= HOME_RATIO_TOLERANCE;
-	});
-
-	const fallbackPortrait = rows.filter((row) => {
-		if (!row.width || !row.height) return false;
-		return row.width < row.height;
-	});
-
-	const source = ratioMatched.length > 0 ? ratioMatched : fallbackPortrait;
-	if (source.length === 0) return null;
-
-	const candidates = source
-		.sort(byClosestRatioToHome)
-		.slice(0, HOME_RANDOM_POOL_SIZE);
-	const selected = candidates[Math.floor(Math.random() * candidates.length)];
-	return mapToHomePhoto(selected);
+	return [...deduped.values()];
 }

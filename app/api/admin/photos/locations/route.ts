@@ -1,38 +1,18 @@
 import { NextResponse } from "next/server";
-import { isAdminEmailAllowed } from "@/lib/supabase/admin-access";
+import { authorizeAdminRequest } from "@/lib/supabase/admin-request";
 import { createSupabasePublicServerClient } from "@/lib/supabase/server";
 
-function ensureBearerToken(authHeader: string | null) {
-	if (!authHeader?.startsWith("Bearer ")) return null;
-	const token = authHeader.slice("Bearer ".length).trim();
-	return token.length > 0 ? token : null;
-}
-
 export async function GET(request: Request) {
-	const bearerToken = ensureBearerToken(request.headers.get("authorization"));
-	if (!bearerToken) {
-		return NextResponse.json(
-			{ error: "Missing bearer token" },
-			{ status: 401 },
-		);
-	}
+	const auth = await authorizeAdminRequest(request);
+	if (auth.response) return auth.response;
 
-	const publicClient = createSupabasePublicServerClient();
-	const {
-		data: { user },
-		error: userError,
-	} = await publicClient.auth.getUser(bearerToken);
-
-	if (userError || !user || !isAdminEmailAllowed(user.email)) {
-		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-	}
-
-	const { data, error } = await publicClient
+	const { data, error } = await createSupabasePublicServerClient()
 		.from("photos")
 		.select("location_name,location_slug")
 		.order("location_name", { ascending: true });
 
 	if (error || !data) {
+		if (error) console.error("[admin/locations] query failed:", error.message);
 		return NextResponse.json({ locations: [] as never[] });
 	}
 
