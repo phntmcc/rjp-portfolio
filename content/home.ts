@@ -1,8 +1,11 @@
+import { caseStudyRegistry } from "@/content/case-studies";
+import type { CaseStudyCard } from "@/content/case-studies/types";
+
 export const site = {
 	name: "Robbie Patterson",
-	title: "Robbie Patterson — UX/UI Designer & Frontend Developer",
+	title: "Robbie Patterson — UX/UI & Brand Designer",
 	description:
-		"UX/UI designer who ships the frontend. From Figma concepts to production code. Open to work.",
+		"UX/UI and brand designer. Products, identities and websites, designed end to end and taken all the way to launch. Open to work.",
 } as const;
 
 /** Single source of truth for profile contact links (email + social). */
@@ -14,199 +17,148 @@ export const contact = {
 
 export const contactMailto = `mailto:${contact.email}` as const;
 
-export const homeContent = {
-	hero: {
-		badge: "OPEN TO WORK",
-		headlineLead: "I design interfaces",
-		headlineEmphasis: "that ship.",
-		headlineAccent: "Off the clock, behind a camera.",
-		subhead:
-			"I turn Figma concepts into shipped, responsive code, and I write the frontend myself.",
-		ctaLabel: "View selected work",
-		ctaHref: "/projects",
-	},
-	toolkit: {
-		label: "CURRENT TOOLKIT",
+export const resumePdfHref = "/assets/Robbie-Patterson-Resume.pdf" as const;
+
+export type QuickMenuItem = {
+	id: string;
+	label: string;
+	href: string;
+	/** Single lowercase letter that triggers the row while the menu is open. */
+	shortcut: string;
+	/** Opens in a new tab (other sites and the PDF). */
+	newTab?: boolean;
+	/** Also shown as a link in the top nav. */
+	inNav?: boolean;
+};
+
+export type QuickMenuGroup = {
+	id: string;
+	label: string;
+	items: readonly QuickMenuItem[];
+};
+
+/**
+ * The quick menu ("/" or Cmd/Ctrl+K). Also the source for the top nav links:
+ * every item flagged `inNav` appears there, in this order.
+ */
+export const quickMenu: readonly QuickMenuGroup[] = [
+	{
+		id: "go-to",
+		label: "Go to",
 		items: [
+			{ id: "home", label: "Home", href: "/", shortcut: "h" },
 			{
-				id: "figma",
-				label: "Figma",
-				src: "/icons/brands/figma-icon.svg",
-				experienceStartYear: 2020,
+				id: "work",
+				label: "Work",
+				href: "/projects",
+				shortcut: "w",
+				inNav: true,
 			},
 			{
-				id: "illustrator",
-				label: "Adobe Illustrator",
-				src: "/icons/brands/illustrator-icon.svg",
-				experienceStartYear: 2015,
+				id: "photos",
+				label: "Photos",
+				href: "/photography",
+				shortcut: "p",
+				inNav: true,
 			},
 			{
-				id: "photoshop",
-				label: "Adobe Photoshop",
-				src: "/icons/brands/photoshop-icon.svg",
-				experienceStartYear: 2015,
+				id: "resume",
+				label: "Resume",
+				href: "/resume",
+				shortcut: "r",
+				inNav: true,
 			},
-			{
-				id: "html",
-				label: "HTML",
-				src: "/icons/brands/html-icon.svg",
-				experienceStartYear: 2018,
-			},
-			{
-				id: "css",
-				label: "CSS",
-				src: "/icons/brands/css-icon.svg",
-				experienceStartYear: 2018,
-			},
-			{
-				id: "javascript",
-				label: "JavaScript",
-				src: "/icons/brands/javascript-icon.svg",
-				experienceStartYear: 2019,
-			},
-			{
-				id: "react",
-				label: "React",
-				src: "/icons/brands/react-icon.svg",
-				experienceStartYear: 2025,
-			},
-			{
-				id: "nextjs",
-				label: "Next.js",
-				src: "/icons/brands/nextjs-logo.svg",
-				experienceStartYear: 2025,
-			},
-			{
-				id: "typescript",
-				label: "TypeScript",
-				src: "/icons/brands/typescript-icon.svg",
-				experienceStartYear: 2025,
-			},
-			{
-				id: "tailwind",
-				label: "Tailwind CSS",
-				src: "/icons/brands/tailwind-icon.svg",
-				experienceStartYear: 2024,
-			},
-			{
-				id: "webflow",
-				label: "Webflow",
-				src: "/icons/brands/webflow-icon.svg",
-				experienceStartYear: 2021,
-			},
-			{
-				id: "git",
-				label: "Git",
-				src: "/icons/brands/git-icon.svg",
-				experienceStartYear: 2020,
-			},
-		] as const,
+		],
 	},
-	connect: {
-		label: "CONNECT",
-		links: [
+	{
+		id: "elsewhere",
+		label: "Elsewhere",
+		items: [
 			{
 				id: "linkedin",
 				label: "LinkedIn",
 				href: contact.linkedin,
-				icon: "linkedin" as const,
+				shortcut: "l",
 				newTab: true,
 			},
 			{
 				id: "github",
 				label: "GitHub",
 				href: contact.github,
-				icon: "github" as const,
+				shortcut: "g",
 				newTab: true,
 			},
 			{
 				id: "email",
 				label: "Email",
 				href: contactMailto,
-				icon: "mail" as const,
-				wide: true,
+				shortcut: "e",
+			},
+			{
+				id: "resume-pdf",
+				label: "Resume PDF",
+				href: resumePdfHref,
+				shortcut: "d",
+				newTab: true,
 			},
 		],
 	},
-	location: {
-		label: "Current Location",
-		place: "Toronto, ON",
-		lat: 43.653226,
-		lng: -79.3831843,
-		mapZoom: 12,
+];
+
+/** A home work card: the case study's own card, pastel and slug. */
+export type WorkCardContent = CaseStudyCard & {
+	slug: (typeof caseStudyRegistry)[number]["slug"];
+	pastel: string;
+};
+
+export const homeContent = {
+	intro: {
+		greeting: "Hi, I'm",
+		name: "Robbie.",
+		lead: "I design",
+		words: [
+			{ word: "brands", slug: "byrobbie" },
+			{ word: "products", slug: "scopeguard" },
+			{ word: "websites", slug: "tigers-den" },
+		],
+		/** Shown instead of the cycling word under reduced motion. */
+		staticWords: "brands, products and websites",
+		subtitle:
+			"UX/UI and brand designer in Toronto, founder of byrobbie, and open to full-time roles.",
 	},
-	dock: [
-		{
-			id: "home",
-			label: "Home",
-			href: "/",
-			icon: "home" as const,
-		},
-		{
-			id: "projects",
-			label: "Projects",
-			href: "/projects",
-			icon: "layers" as const,
-		},
-		{
-			id: "photography",
-			label: "Photography",
+	work: {
+		/* The cards live with their case studies, so the card and the stage
+		   it opens into share one pastel and one image. */
+		cards: caseStudyRegistry.map(
+			(caseStudy): WorkCardContent => ({
+				slug: caseStudy.slug,
+				pastel: caseStudy.pastel,
+				...caseStudy.card,
+			}),
+		),
+		photography: {
 			href: "/photography",
-			icon: "camera" as const,
+			client: "Off the clock",
+			title: "Photography",
+			pastel: "#f0e2c6",
 		},
-		{
-			id: "github",
-			label: "GitHub",
-			href: contact.github,
-			icon: "github" as const,
-			newTab: true,
-		},
-		{
-			id: "linkedin",
-			label: "LinkedIn",
-			href: contact.linkedin,
-			icon: "linkedin" as const,
-			newTab: true,
-		},
-		{
-			id: "resume",
-			label: "Resume",
-			href: "/resume",
-			icon: "file-text" as const,
-		},
-	],
-	command: [
-		{ id: "home", label: "Home", href: "#", keywords: "top" },
-		{
-			id: "resume",
-			label: "Resume",
-			href: "/resume",
-			keywords: "cv experience education skills",
-		},
-		{
-			id: "projects",
-			label: "Projects",
-			href: "/projects",
-			keywords: "work portfolio",
-		},
-		{
-			id: "photo",
-			label: "Photography",
-			href: "/photography",
-			keywords: "gallery",
-		},
-		{ id: "connect", label: "Connect", href: "#connect", keywords: "social" },
-		{
-			id: "gh",
-			label: "GitHub profile",
-			href: contact.github,
-			keywords: "code",
-		},
-		{
-			id: "li",
-			label: "LinkedIn profile",
-			href: contact.linkedin,
-			keywords: "network social",
-		},
+	},
+	closing: {
+		lead: "Let's make something",
+		accent: "good",
+		trail: "",
+		body: "Open to full-time UX/UI and brand design roles, in Toronto or remote.",
+		button: "Say hi",
+		copyButton: "Copy email",
+	},
+	contactModal: {
+		heading: "Say hi.",
+		body: "Open to full-time UX/UI and brand design roles, in Toronto or remote.",
+	},
+	footer: [
+		{ id: "linkedin", label: "LinkedIn", href: contact.linkedin, newTab: true },
+		{ id: "github", label: "GitHub", href: contact.github, newTab: true },
+		{ id: "email", label: "Email", href: contactMailto },
+		{ id: "resume", label: "Resume", href: "/resume" },
 	],
 } as const;

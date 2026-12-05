@@ -4,7 +4,7 @@ import { CaseStudyPage } from "@/components/case-study/case-study-page";
 import {
 	getAllCaseStudySlugs,
 	getCaseStudyBySlug,
-	getCaseStudyNeighbors,
+	getNextCaseStudy,
 } from "@/content/case-studies";
 
 type ProjectDetailPageProps = {
@@ -66,11 +66,11 @@ export default async function ProjectDetailPage({
 }: ProjectDetailPageProps) {
 	const { slug } = await params;
 	const caseStudy = getCaseStudyBySlug(slug);
-	const neighbors = getCaseStudyNeighbors(slug);
+	const next = getNextCaseStudy(slug);
 
-	if (!caseStudy || !neighbors) {
+	if (!caseStudy || !next) {
 		notFound();
 	}
 
-	return <CaseStudyPage caseStudy={caseStudy} neighbors={neighbors} />;
+	return <CaseStudyPage caseStudy={caseStudy} next={next} />;
 }

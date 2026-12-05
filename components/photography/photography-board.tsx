@@ -2,26 +2,26 @@
 
 import {
 	type CSSProperties,
+	type RefObject,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
-import { PhotoExpandIcon } from "@/components/icons/photo-expand";
-import { PhotoExifPanel } from "@/components/photography/photo-exif-panel";
 import {
 	type LightboxPhoto,
 	PhotoLightbox,
 } from "@/components/photography/photo-lightbox";
-import { PhotoPicture } from "@/components/photography/photo-picture";
+import {
+	MASONRY_GAP,
+	masonryLayout,
+	PhotoTile,
+} from "@/components/photography/photo-tile";
 import { useStaggeredReveal } from "@/hooks/use-staggered-reveal";
 import type { PhotographyLocation, PhotographyPhoto } from "@/lib/photography";
 import {
-	GRID_PICTURE_SOURCES,
 	GRID_PRIORITY_COUNT,
-	GRID_SIZES,
-	GRID_WIDE_PICTURE_SOURCES,
-	isWideTile,
 	PHOTOGRAPHY_PAGE_SIZE,
 } from "@/lib/photography-constants";
 
@@ -32,19 +32,6 @@ type PhotographyBoardProps = {
 	activeLocation?: string;
 };
 
-// Tailwind v4 compiles `translate-y-*` and `scale-*` to the standalone
-// `translate` and `scale` properties, so transitioning `transform` would let the
-// offset snap while only the fade animated.
-const CAPTION_MOTION =
-	"transition-[opacity,translate,scale] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
-
-/** Visible on touch, where `group-hover` never resolves; hover-gated from md up. */
-const CAPTION_TOUCH_VISIBLE =
-	"md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100";
-
-const CAPTION_HOVER_ONLY =
-	"translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100";
-
 /** Keeps the swap reading as a crossfade when the network responds instantly. */
 const FILTER_FADE_MS = 180;
 
@@ -52,17 +39,84 @@ function buildLocationHref(slug?: string) {
 	return slug ? `/photography?location=${slug}` : "/photography";
 }
 
-const COLUMN_CLASSES = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3";
+/** How far a tile leans toward the cursor, in degrees. */
+const TILT = 3.2;
+const TILT_QUERY =
+	"(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)";
+
+type Lean = { el: HTMLElement; x: number; y: number; tx: number; ty: number };
 
 /**
- * Uniform tile heights are what make spanning workable. Once columns fall out of
- * lockstep a two-column tile can only land where both columns happen to be free
- * at the same height, and the gap it leaves is too tall to ever backfill. The
- * library is 2:3, so taking the row height from a portrait crops nothing.
+ * Leans whichever tile is under the cursor toward it (transform only, eased
+ * each frame), and lets the last one settle back when the cursor moves on.
  */
-const TILE_ASPECT = "aspect-2/3";
-/** Only used by a spanned tile with no single-column neighbour to stretch to. */
-const WIDE_TILE_ASPECT = "xl:aspect-[826/608]";
+function useTileTilt(gridRef: RefObject<HTMLDivElement | null>) {
+	useEffect(() => {
+		const grid = gridRef.current;
+		if (!grid || !window.matchMedia(TILT_QUERY).matches) return;
+
+		const leans = new Map<HTMLElement, Lean>();
+		let frame = 0;
+
+		const tick = () => {
+			frame = 0;
+			for (const lean of leans.values()) {
+				lean.x += (lean.tx - lean.x) * 0.14;
+				lean.y += (lean.ty - lean.y) * 0.14;
+				const settled =
+					Math.abs(lean.tx - lean.x) < 0.01 &&
+					Math.abs(lean.ty - lean.y) < 0.01;
+				if (settled && lean.tx === 0 && lean.ty === 0) {
+					lean.el.style.transform = "";
+					leans.delete(lean.el);
+					continue;
+				}
+				lean.el.style.transform = `perspective(1400px) rotateX(${lean.y.toFixed(3)}deg) rotateY(${lean.x.toFixed(3)}deg)`;
+			}
+			if (leans.size > 0) frame = requestAnimationFrame(tick);
+		};
+		const kick = () => {
+			if (!frame) frame = requestAnimationFrame(tick);
+		};
+		const release = (except?: HTMLElement) => {
+			for (const lean of leans.values()) {
+				if (lean.el === except) continue;
+				lean.tx = 0;
+				lean.ty = 0;
+			}
+		};
+
+		const onMove = (event: PointerEvent) => {
+			if (event.pointerType !== "mouse") return;
+			const target = event.target as Element | null;
+			const el = target?.closest<HTMLElement>(".ph-tile-tilt") ?? null;
+			release(el ?? undefined);
+			if (el) {
+				const rect = el.getBoundingClientRect();
+				const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+				const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+				const lean = leans.get(el) ?? { el, x: 0, y: 0, tx: 0, ty: 0 };
+				lean.tx = nx * TILT;
+				lean.ty = -ny * TILT;
+				leans.set(el, lean);
+			}
+			kick();
+		};
+		const onLeave = () => {
+			release();
+			kick();
+		};
+
+		grid.addEventListener("pointermove", onMove);
+		grid.addEventListener("pointerleave", onLeave);
+		return () => {
+			cancelAnimationFrame(frame);
+			grid.removeEventListener("pointermove", onMove);
+			grid.removeEventListener("pointerleave", onLeave);
+			for (const lean of leans.values()) lean.el.style.transform = "";
+		};
+	}, [gridRef]);
+}
 
 export function PhotographyBoard({
 	initialPhotos,
@@ -85,12 +139,15 @@ export function PhotographyBoard({
 	const [gridGeneration, setGridGeneration] = useState(0);
 	const requestVersionRef = useRef(0);
 	const sentinelRef = useRef<HTMLDivElement | null>(null);
-	const filterRowRef = useRef<HTMLDivElement | null>(null);
+	const filterRowRef = useRef<HTMLFieldSetElement | null>(null);
 	const pillRef = useRef<HTMLSpanElement | null>(null);
 	const filterButtonsRef = useRef(new Map<string, HTMLButtonElement>());
+	const gridRef = useRef<HTMLDivElement | null>(null);
 	const registerReveal = useStaggeredReveal();
 	const locationQueryParam = selectedLocation || undefined;
 	const isBusy = isAppending || isSwapping;
+
+	useTileTilt(gridRef);
 
 	const measurePill = useCallback(() => {
 		const pill = pillRef.current;
@@ -296,174 +353,129 @@ export function PhotographyBoard({
 		[],
 	);
 
-	const skeletonKeys = ["skeleton-1", "skeleton-2", "skeleton-3"];
+	const skeletonKeys = ["skeleton-1", "skeleton-2", "skeleton-3", "skeleton-4"];
 
+	const totalCount = locations.reduce((sum, item) => sum + item.count, 0);
 	const filterOptions = [
-		{ slug: "", name: "All" },
-		...locations.map((location) => ({
-			slug: location.slug,
-			name: location.name,
-		})),
+		{ slug: "", name: "All", count: totalCount },
+		...locations,
 	];
+	const rollLength =
+		filterOptions.find((option) => option.slug === selectedLocation)?.count ??
+		0;
+
+	const layouts = useMemo(
+		() => ({
+			2: masonryLayout(photos, 2),
+			3: masonryLayout(photos, 3),
+			4: masonryLayout(photos, 4),
+		}),
+		[photos],
+	);
 
 	return (
-		<>
-			<div
-				ref={filterRowRef}
-				className="relative mb-6 flex flex-wrap items-center gap-2"
-			>
-				<span
-					ref={pillRef}
-					aria-hidden
-					className="photo-filter-pill pointer-events-none absolute left-0 top-0 h-[30px] rounded-full border border-white/30 bg-white/10"
-				/>
-				{filterOptions.map((option) => (
-					<button
-						key={option.slug || "all"}
-						ref={registerFilterButton(option.slug)}
-						type="button"
-						onClick={() => void handleFilterSelect(option.slug || undefined)}
-						className={`relative z-10 cursor-pointer rounded-full border border-transparent px-3 py-1.5 text-xs transition-colors duration-300 ${
-							selectedLocation === option.slug
-								? "text-white"
-								: "text-neutral-300 hover:text-white"
-						}`}
-					>
-						{option.name}
-					</button>
-				))}
-			</div>
-
-			{photos.length === 0 && !isSwapping ? (
-				<div className="rounded-2xl border border-white/10 bg-white/3 p-6">
-					<p className="text-sm text-neutral-400">
-						No photos found for this location yet.
-					</p>
-				</div>
+		<section aria-label="Photos" className="ph-board">
+			{filterOptions.length > 2 ? (
+				<fieldset ref={filterRowRef} className="ph-filters">
+					<legend className="sr-only">Filter by place</legend>
+					<span
+						ref={pillRef}
+						aria-hidden
+						className="photo-filter-pill ph-filter-pill"
+					/>
+					{filterOptions.map((option) => {
+						const active = selectedLocation === option.slug;
+						return (
+							<button
+								key={option.slug || "all"}
+								ref={registerFilterButton(option.slug)}
+								type="button"
+								aria-pressed={active}
+								onClick={() =>
+									void handleFilterSelect(option.slug || undefined)
+								}
+								className="ph-filter"
+							>
+								{option.name}
+								{option.count > 0 ? (
+									<span className="ph-filter-count tabular">
+										{option.count}
+									</span>
+								) : null}
+							</button>
+						);
+					})}
+				</fieldset>
 			) : null}
 
-			<div
-				aria-busy={isSwapping}
-				className={`grid grid-flow-row-dense gap-4 transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none ${COLUMN_CLASSES} ${
-					isSwapping ? "translate-y-1 opacity-0" : "translate-y-0 opacity-100"
-				}`}
-			>
-				{photos.map((photo, index) => {
-					// The first rows carry the LCP, so they must not wait on hydration
-					// behind an opacity gate.
-					const deferred = index >= GRID_PRIORITY_COUNT;
-					const hasExif = Boolean(
-						photo.iso || photo.aperture || photo.shutterSpeed,
-					);
-					const wide = isWideTile(photo.width, photo.height);
+			{photos.length === 0 && !isSwapping ? (
+				<p className="ph-empty font-display">
+					{loadError ? "The roll didn’t load." : "No photos here yet."}
+				</p>
+			) : null}
 
-					return (
-						<figure
+			<div className="ph-grid-wrap">
+				<div
+					ref={gridRef}
+					aria-busy={isSwapping}
+					data-swapping={isSwapping ? "" : undefined}
+					className="ph-grid"
+					style={
+						{
+							"--h2": layouts[2].height.toFixed(4),
+							"--h3": layouts[3].height.toFixed(4),
+							"--h4": layouts[4].height.toFixed(4),
+							"--g2": MASONRY_GAP[2],
+							"--g3": MASONRY_GAP[3],
+							"--g4": MASONRY_GAP[4],
+						} as CSSProperties
+					}
+				>
+					{photos.map((photo, index) => (
+						<PhotoTile
 							key={`${gridGeneration}-${photo.id}`}
-							ref={deferred ? registerReveal : undefined}
-							data-photo-pending={deferred ? "" : undefined}
-							style={
-								deferred
-									? undefined
-									: ({
-											"--bento-delay": `${0.04 + index * 0.04}s`,
-										} as CSSProperties)
-							}
-							className={`group overflow-hidden rounded-2xl border border-white/10 bg-white/3 ${TILE_ASPECT} ${
-								deferred ? "" : "animate-bento-in"
-							} ${wide ? `xl:col-span-2 ${WIDE_TILE_ASPECT}` : ""}`}
-						>
-							<button
-								type="button"
-								onClick={() => handleOpenPhoto(photo.id)}
-								className="relative block h-full w-full cursor-zoom-in border-0 bg-transparent p-0 text-left"
-								aria-label={`Open ${photo.locationName} photo in full-size viewer`}
-							>
-								<PhotoPicture
-									src={photo.thumbUrl}
-									alt={photo.title ?? `${photo.locationName} photo`}
-									width={photo.width}
-									height={photo.height}
-									sizes={GRID_SIZES}
-									sources={
-										wide ? GRID_WIDE_PICTURE_SOURCES : GRID_PICTURE_SOURCES
-									}
-									variantRole="grid"
-									variants={photo.variants}
-									blurDataUrl={photo.blurDataUrl}
-									priority={index < GRID_PRIORITY_COUNT}
-									layout="cover"
-									className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-								/>
-								<div
-									aria-hidden
-									className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-black/75 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none"
-								/>
-
-								<div
-									className={`pointer-events-none absolute right-3 top-3 z-10 scale-95 opacity-0 group-hover:scale-100 group-hover:opacity-100 ${CAPTION_MOTION}`}
-								>
-									<div
-										className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(0,0,0,0.302)]"
-										aria-hidden
-									>
-										<PhotoExpandIcon className="size-4 text-[#d4d4d4]" />
-									</div>
-								</div>
-
-								<div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3">
-									{hasExif ? (
-										<div
-											className={`mb-2 hidden delay-0 group-hover:delay-[80ms] md:block ${CAPTION_MOTION} ${CAPTION_HOVER_ONLY}`}
-										>
-											<PhotoExifPanel
-												iso={photo.iso}
-												aperture={photo.aperture}
-												shutterSpeed={photo.shutterSpeed}
-											/>
-										</div>
-									) : null}
-									<p
-										className={`font-serif text-xl text-white ${CAPTION_MOTION} ${CAPTION_TOUCH_VISIBLE}`}
-									>
-										{photo.locationName}
-									</p>
-									<p
-										className={`text-xs text-neutral-300 delay-0 group-hover:delay-[40ms] ${CAPTION_MOTION} ${CAPTION_TOUCH_VISIBLE}`}
-									>
-										{photo.shotAtLabel}
-									</p>
-								</div>
-							</button>
-						</figure>
-					);
-				})}
-			</div>
-			<div ref={sentinelRef} aria-hidden className="h-4" />
-			{isAppending ? (
-				<div aria-hidden className={`mt-4 grid gap-4 ${COLUMN_CLASSES}`}>
-					{skeletonKeys.map((key) => (
-						<div
-							key={key}
-							className={`photo-skeleton relative overflow-hidden rounded-2xl border border-white/10 bg-white/3 ${TILE_ASPECT}`}
+							photo={photo}
+							index={index}
+							slots={{
+								2: layouts[2].slots[index],
+								3: layouts[3].slots[index],
+								4: layouts[4].slots[index],
+							}}
+							// The first rows carry the LCP, so they must not wait on
+							// hydration behind an opacity gate.
+							priority={index < GRID_PRIORITY_COUNT}
+							deferred={index >= GRID_PRIORITY_COUNT}
+							registerReveal={registerReveal}
+							onOpen={handleOpenPhoto}
 						/>
 					))}
 				</div>
+			</div>
+			{isAppending ? (
+				<div aria-hidden className="ph-skeletons">
+					{skeletonKeys.map((key) => (
+						<div key={key} className="photo-skeleton ph-skeleton" />
+					))}
+				</div>
 			) : null}
+			<div ref={sentinelRef} aria-hidden className="h-4" />
 			<p className="sr-only" role="status">
 				{isAppending ? "Loading more photos" : ""}
 			</p>
-			{loadError ? (
-				<div className="mt-4 flex items-center gap-2">
-					<p className="text-xs text-neutral-400">{loadError}</p>
+			{loadError && photos.length > 0 ? (
+				<div className="ph-error">
+					<p>{loadError}</p>
 					<button
 						type="button"
 						onClick={() => void loadMorePhotos()}
-						className="cursor-pointer rounded-full border border-white/10 bg-white/3 px-3 py-1.5 text-xs text-neutral-200 transition hover:bg-white/8 hover:text-white"
+						className="nav-item closing-btn"
 					>
 						Try again
 					</button>
 				</div>
+			) : null}
+			{!hasMore && !isBusy && photos.length > 0 ? (
+				<p className="ph-end font-display">That&rsquo;s the whole roll.</p>
 			) : null}
 			<PhotoLightbox
 				photos={lightboxPhotos}
@@ -471,7 +483,9 @@ export function PhotographyBoard({
 				onClose={close}
 				onPrevious={goPrevious}
 				onNext={goNext}
+				variant="photo"
+				total={Math.max(rollLength, photos.length)}
 			/>
-		</>
+		</section>
 	);
 }

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllCaseStudySlugs } from "@/content/case-studies";
 
 function getSiteUrl() {
-	const fallback = "https://robbiejpatterson.com";
+	const fallback = "https://www.robbiejpatterson.com";
 	const raw = process.env.NEXT_PUBLIC_SITE_URL ?? fallback;
 	return raw.endsWith("/") ? raw.slice(0, -1) : raw;
 }

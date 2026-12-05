@@ -1,37 +1,20 @@
-import { ScrollReveal } from "@/components/case-study/scroll-reveal";
-import { CaseStudySectionHeader } from "@/components/case-study/section-header";
-import { ProjectGallery } from "@/components/projects/project-gallery";
+import { CaseStudyMediaRail } from "@/components/case-study/case-study-media-rail";
+import { SectionHeading } from "@/components/case-study/section-heading";
+import { Reveal } from "@/components/motion/reveal";
 import type { CaseStudyMediaSection } from "@/content/case-studies/types";
 
-type MediaSectionProps = {
-	section: CaseStudyMediaSection;
-	index: string;
-};
-
-export function MediaSection({ section, index }: MediaSectionProps) {
-	if (section.items.length === 0) {
-		return null;
-	}
+export function MediaSection({ section }: { section: CaseStudyMediaSection }) {
+	if (section.items.length === 0) return null;
 
 	return (
-		<section
-			id={`sec-${section.id}`}
-			data-screen-label={section.label}
-			className="pt-20"
-		>
-			<ScrollReveal revealKey="media">
-				<CaseStudySectionHeader
-					index={index}
-					label={section.label}
-					className="mb-6"
-				/>
-				{section.caption ? (
-					<p className="mb-8 max-w-[600px] text-sm leading-relaxed text-neutral-400">
-						{section.caption}
-					</p>
-				) : null}
-				<ProjectGallery images={section.items} />
-			</ScrollReveal>
+		<section id={`sec-${section.id}`} className="cs-section">
+			<Reveal className="cs-col">
+				<SectionHeading>{section.label}</SectionHeading>
+				{section.caption ? <p className="cs-lead">{section.caption}</p> : null}
+			</Reveal>
+			<Reveal delay={0.06}>
+				<CaseStudyMediaRail images={section.items} label={section.label} />
+			</Reveal>
 		</section>
 	);
 }

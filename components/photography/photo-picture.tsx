@@ -12,7 +12,7 @@ import {
  * `maxWidth` trims the rungs it may choose from, which is how a wide rung can be
  * offered to desktop without a 3x phone pulling it into a much smaller slot.
  */
-export type PhotoPictureSource = {
+type PhotoPictureSource = {
 	/** Omit on the last entry so it acts as the unconditional fallback. */
 	media?: string;
 	sizes: string;

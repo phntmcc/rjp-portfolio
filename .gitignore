@@ -46,3 +46,7 @@ next-env.d.ts
 
 # case study authoring notes (local only)
 content/case-studies/AUTHORING.md
+
+# Claude Code: local settings and worktrees stay local; rules and agents are shared
+.claude/settings.local.json
+.claude/worktrees/

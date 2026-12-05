@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import { AmbientBackground } from "@/components/case-study/ambient-background";
-import { PageHeader } from "@/components/layout/page-header";
-import { ProjectShowcase } from "@/components/projects/project-showcase";
+import type { CSSProperties } from "react";
+import { StarGlyph } from "@/components/home/star-glyph";
+import { MarkLogo } from "@/components/layout/mark-logo";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { Throwable } from "@/components/motion/throwable";
+import { EntranceMain } from "@/components/navigation/entrance-main";
+import { WorkGrid } from "@/components/work/work-grid";
 import { projectsContent } from "@/content/projects";
-import { PAGE_BOTTOM_PADDING_CLASS } from "@/lib/layout-constants";
+import { getPhotographyPhotosPage } from "@/lib/photography";
+
+// Static, regenerated hourly and after each admin upload (revalidatePhotoPages).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
 	title: "Projects",
@@ -32,24 +39,50 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function ProjectsPage() {
-	const { headline, subhead } = projectsContent;
+const CARD_PHOTO_COUNT = 3;
+const PEACH = "#ff7a59";
+
+const step = (i: number) => ({ "--i": i }) as CSSProperties;
+
+export default async function ProjectsPage() {
+	const { photos } = await getPhotographyPhotosPage({
+		limit: CARD_PHOTO_COUNT,
+	});
 
 	return (
-		<>
-			<AmbientBackground />
-			<main
-				className={`projects-page relative z-1 ${PAGE_BOTTOM_PADDING_CLASS}`}
-			>
-				<PageHeader
-					eyebrow="Selected work"
-					title={headline}
-					description={subhead}
-				/>
-				<div className="mt-6 lg:mt-10">
-					<ProjectShowcase />
-				</div>
-			</main>
-		</>
+		<EntranceMain className="pg wk-page">
+			<header className="wk-hero">
+				<h1 className="wk-title font-display">
+					<span className="sr-only">Selected work</span>
+					<span aria-hidden className="wk-line">
+						<span className="hero-word" style={step(0)}>
+							Selected
+						</span>{" "}
+						<span className="hero-word" style={step(1)}>
+							<span className="wk-pill">work</span>
+						</span>
+						<span className="wk-star">
+							<Throwable className="size-full">
+								<StarGlyph className="wk-deco-glyph size-full" color={PEACH} />
+							</Throwable>
+						</span>
+						<span className="wk-mark">
+							<Throwable className="size-full">
+								<MarkLogo
+									className="wk-deco-glyph size-full"
+									color="var(--accent)"
+								/>
+							</Throwable>
+						</span>
+					</span>
+				</h1>
+				<p className="wk-sub enter-soft" style={step(2)}>
+					Every project here has a full case study, from the problem to what
+					happened once it was live.
+				</p>
+			</header>
+			<WorkGrid photos={photos} />
+			<SiteFooter />
+		</EntranceMain>
 	);
 }
