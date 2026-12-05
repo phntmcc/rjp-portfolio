@@ -45,18 +45,11 @@ export async function generateMetadata({
 			description: caseStudy.tagline,
 			url: canonical,
 			type: "article",
-			images: [
-				{
-					url: caseStudy.hero.src,
-					alt: caseStudy.hero.alt,
-				},
-			],
 		},
 		twitter: {
 			card: "summary_large_image",
 			title: `${caseStudy.name} | Robbie Patterson`,
 			description: caseStudy.tagline,
-			images: [caseStudy.hero.src],
 		},
 	};
 }
