@@ -4,6 +4,8 @@ Notable changes to [robbiejpatterson.com](https://www.robbiejpatterson.com). The
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-05
+
 ### Fixed
 
 - Link previews now show 2.0 share cards for the home, each case study, photography and the resume, in place of the old 1.0 image.
@@ -77,6 +79,7 @@ The first version of the site. It launched on 2026-03-22; this entry covers it a
 - A privacy page for phntm OS.
 - Open Graph images, Vercel Analytics, and CI for lint, types and build.
 
-[Unreleased]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/phntmcc/rjp-portfolio/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/phntmcc/rjp-portfolio/releases/tag/v1.0.0
