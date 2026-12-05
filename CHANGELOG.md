@@ -4,6 +4,10 @@ Notable changes to [robbiejpatterson.com](https://www.robbiejpatterson.com). The
 
 ## [Unreleased]
 
+### Fixed
+
+- Link previews now show 2.0 share cards for the home, each case study, photography and the resume, in place of the old 1.0 image.
+
 ## [2.0.0] - 2026-12-04
 
 A full redesign: a new light visual system, a new home, a third case study, and a rebuilt case-study, photography and resume experience.

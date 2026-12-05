@@ -43,9 +43,13 @@ const geistMono = Geist_Mono({
 	preload: false,
 });
 
+const PRODUCTION_URL = "https://www.robbiejpatterson.com";
+/* Production always resolves share image URLs against the canonical www
+   address; previews and local builds can point elsewhere. */
 const siteUrl =
-	process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.robbiejpatterson.com";
-const socialImagePath = "/images/Opengraph.png";
+	process.env.VERCEL_ENV === "production"
+		? PRODUCTION_URL
+		: process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL;
 
 export const metadata: Metadata = {
 	metadataBase: new URL(siteUrl),
@@ -63,20 +67,11 @@ export const metadata: Metadata = {
 		siteName: site.name,
 		title: site.title,
 		description: site.description,
-		images: [
-			{
-				url: socialImagePath,
-				width: 1200,
-				height: 630,
-				alt: `${site.name} social preview`,
-			},
-		],
 	},
 	twitter: {
 		card: "summary_large_image",
 		title: site.title,
 		description: site.description,
-		images: [socialImagePath],
 	},
 	robots: {
 		index: true,
