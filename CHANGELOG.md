@@ -4,7 +4,7 @@ Notable changes to [robbiejpatterson.com](https://www.robbiejpatterson.com). The
 
 ## [Unreleased]
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-04
 
 A full redesign: a new light visual system, a new home, a third case study, and a rebuilt case-study, photography and resume experience.
 
