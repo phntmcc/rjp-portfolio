@@ -1,12 +1,7 @@
-import {
-	getServerAdminEmailAllowlist,
-	isEmailInAllowlist,
-} from "@/lib/supabase/env";
-
-export function getAdminEmailAllowlist() {
-	return getServerAdminEmailAllowlist();
-}
+import "server-only";
+import { isEmailInAllowlist } from "@/lib/supabase/env";
+import { getServerAdminEmailAllowlist } from "@/lib/supabase/server-env";
 
 export function isAdminEmailAllowed(email: string | null | undefined) {
-	return isEmailInAllowlist(email, getAdminEmailAllowlist());
+	return isEmailInAllowlist(email, getServerAdminEmailAllowlist());
 }

@@ -1,5 +1,3 @@
-import { contact, contactMailto } from "@/content/home";
-
 export type ResumeExperience = {
 	id: string;
 	company: string;
@@ -12,33 +10,39 @@ export type ResumeExperience = {
 
 export const resumeContent = {
 	header: {
-		label: "RESUME",
 		name: "Robbie Patterson",
-		title: "UX/UI Designer & Frontend Developer",
+		title: "UX/UI & Brand Designer",
 		location: "Toronto, ON",
 		workStatus: "Canadian Citizen - USMCA (TN) Eligible",
-		photoSrc: "/images/portrait.jpg",
-		photoAlt: "Robbie Patterson profile photo",
 		summary:
-			"I ship production interfaces from Figma concept to responsive code. Strong on visual craft, typography, and clean HTML, CSS, and JavaScript. Delivered ~60% average conversion lift across freelance clients and directed a team of three developers through full delivery cycles.",
-		actions: [
-			{ id: "email", label: "Email", href: contactMailto },
-			{
-				id: "linkedin",
-				label: "LinkedIn",
-				href: contact.linkedin,
-				newTab: true,
-			},
-			{
-				id: "download",
-				label: "Download PDF",
-				href: "/assets/Robbie-Patterson-Resume.pdf",
-				download: true,
-			},
-		] as const,
+			"I've spent 6+ years designing products and brands end to end: UX, interface and identity, down to the details that make them feel considered. Strong on visual craft, typography and layout, and fluent in HTML and CSS. Delivered ~60% average conversion lift across freelance clients and directed a team of three developers.",
 	},
-	experienceLabel: "PROFESSIONAL EXPERIENCE",
 	experience: [
+		{
+			id: "byrobbie",
+			company: "byrobbie",
+			role: "Founder & Designer",
+			location: "Oshawa, ON",
+			start: "Nov 2026",
+			end: "Present",
+			highlights: [
+				"Founded a studio for Durham Region contractors and local businesses, designing its brand, offer, and pricing.",
+				"Designed and shipped byrobbie.com and local pages for five towns, scoring 97 to 100 on Lighthouse across performance, accessibility, best practices, and SEO.",
+				"Designed live demo sites for five local businesses, each with its own visual direction, phone-first layouts, and motion.",
+			],
+		},
+		{
+			id: "kpdi",
+			company: "KPDI",
+			role: "UX/UI Designer (Contract)",
+			location: "Remote",
+			start: "Sep 2026",
+			end: "Dec 2026",
+			highlights: [
+				"Designed a marketing campaign end to end: email templates, a landing page, and the UX/UI flow connecting them.",
+				"Redesigned case study pages for clearer storytelling and a more consistent visual system.",
+			],
+		},
 		{
 			id: "wayward",
 			company: "Wayward",
@@ -47,10 +51,10 @@ export const resumeContent = {
 			start: "Feb 2024",
 			end: "Jan 2026",
 			highlights: [
-				"Translated Figma designs into clean, accessible, production-ready interfaces for media clients including CNN, Rolling Stone, and NBC.",
-				"Led a 30-day frontend overhaul in HTML, CSS, and JavaScript that improved load performance by ~50% and accelerated partner onboarding.",
-				"Owned features end to end, from design through implementation, on a component-based architecture built for consistency and speed.",
-				"Directed a team of three developers through full delivery cycles and shipped an AI content tool that sped up editorial workflows by over 50%.",
+				"Translated Figma designs into accessible, production-ready interfaces for CNN, Rolling Stone, and NBC.",
+				"Led a 30-day frontend overhaul that improved load performance by ~50% and sped up partner onboarding.",
+				"Owned features from design through implementation on a component-based architecture built for consistency.",
+				"Directed a team of three developers and shipped an editorial content tool that sped up workflows by over 50%.",
 			],
 		},
 		{
@@ -62,8 +66,9 @@ export const resumeContent = {
 			end: "Feb 2024",
 			highlights: [
 				"Hired as a UX/UI designer and became the primary frontend builder, delivering Webflow apps with gated content, CMS-driven pages, and third-party integrations.",
-				"Designed and built reusable UI component systems that standardized delivery and improved consistency across client projects.",
-				"Haller AI: owned brand identity, UX strategy, and web experience, then designed and built the full Webflow app for launch.",
+				"Designed reusable UI component systems that standardized delivery and consistency across client projects.",
+				"Haller AI: owned brand identity, UX strategy, and web experience, then designed and built its Webflow app.",
+				"Fitnetic: co-designed end-to-end product flows, including onboarding, plan libraries, and purchase paths, with a responsive component system and reusable templates.",
 				"Redesigned marketing and product sites for Sapien, Matador, and TDJ Law, improving performance, accessibility, and consistency through component libraries.",
 				"Led a large-scale CIRA (.ca) CMS migration with a Python automation tool that cut manual publishing from 1 to 2 hours to about 15 seconds per article.",
 			],
@@ -77,19 +82,8 @@ export const resumeContent = {
 			end: "Present",
 			highlights: [
 				"Improved client conversion rates by ~60% on average through strategic UI improvements and user-centered design across eCommerce and service businesses.",
-				"Designed and delivered end-to-end digital experiences, including full page builds, user flows, and reusable component libraries.",
-			],
-		},
-		{
-			id: "nft-contractor",
-			company: "NFT Contractor",
-			role: "UX/UI Designer & Webflow Developer",
-			location: "Remote",
-			start: "2021",
-			end: "2022",
-			highlights: [
-				"Designed and built high-traffic Webflow sites for NFT launches, supporting mint events and community growth under tight deadlines.",
-				"Built complete brand systems, including logo, type, color, and UI, then translated Figma designs into responsive, production-ready builds.",
+				"Designed end-to-end digital experiences, including full page builds, user flows, and reusable component libraries.",
+				"Built brand systems (logo, type, color, UI) and launch sites for Web3 clients.",
 			],
 		},
 		{
@@ -100,35 +94,32 @@ export const resumeContent = {
 			start: "Apr 2021",
 			end: "May 2021",
 			highlights: [
-				"Designed complete real estate marketing packages, including custom property websites and visual identity systems, delivered under tight deadlines.",
+				"Designed real estate marketing packages, including custom property websites and visual identity systems.",
 			],
 		},
 	] satisfies readonly ResumeExperience[],
 	skills: {
-		label: "SKILLS",
 		groups: [
 			{
 				id: "design-ui",
 				title: "Design & UI",
 				items:
-					"Figma, Adobe Illustrator, Adobe Photoshop, UI/UX Design, Design Systems, Component Libraries, Typography, Visual Hierarchy, Brand Identity, Responsive Design, Accessibility (WCAG)",
+					"Figma, Adobe Illustrator, Adobe Photoshop, UI/UX Design, Wireframing, Prototyping, User Flows, Design Systems, Component Libraries, Typography, Visual Hierarchy, Brand Identity, Responsive Design, Accessibility (WCAG)",
 			},
 			{
 				id: "frontend",
 				title: "Frontend Development",
-				items:
-					"HTML, CSS, JavaScript (ES6+), Webflow, React, Next.js, TypeScript, Tailwind CSS, Cross-Browser & Performance Optimization",
+				items: "HTML, CSS, JavaScript, Webflow, React",
 			},
 			{
 				id: "platforms-tooling",
 				title: "Platforms & Tooling",
 				items:
-					"CMS-Driven Builds, Third-Party Integrations, Git, Figma-to-Code Handoff, Linear, Jira, Cursor, Claude Code, Midjourney",
+					"CMS-Driven Builds, Git, Figma-to-Code Handoff, Linear, Jira, Claude Code, Midjourney",
 			},
 		] as const,
 	},
 	education: {
-		label: "EDUCATION",
 		degree: "Diploma, Interactive Media Design",
 		institution: "Durham College, Ontario, Canada",
 		details:

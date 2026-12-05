@@ -1,13 +1,10 @@
+import { byrobbieCaseStudy } from "@/content/case-studies/byrobbie";
 import { scopeguardCaseStudy } from "@/content/case-studies/scopeguard";
 import { tigersDenCaseStudy } from "@/content/case-studies/tigers-den";
-import type {
-	CaseStudy,
-	CaseStudyMetric,
-	CaseStudyNeighbor,
-	CaseStudyNeighbors,
-} from "@/content/case-studies/types";
+import type { CaseStudy } from "@/content/case-studies/types";
 
 export const caseStudyRegistry = [
+	byrobbieCaseStudy,
 	scopeguardCaseStudy,
 	tigersDenCaseStudy,
 ] as const satisfies readonly CaseStudy[];
@@ -15,23 +12,6 @@ export const caseStudyRegistry = [
 const caseStudyBySlug = new Map<string, CaseStudy>(
 	caseStudyRegistry.map((caseStudy) => [caseStudy.slug, caseStudy]),
 );
-
-function toNeighbor(caseStudy: CaseStudy): CaseStudyNeighbor {
-	return {
-		slug: caseStudy.slug,
-		index: caseStudy.index,
-		name: caseStudy.name,
-		summary: caseStudy.summary,
-		tagline: caseStudy.tagline,
-		accent: caseStudy.accent ?? "#a3a3a3",
-		imageSrc: caseStudy.hero.src,
-		imageAlt: caseStudy.hero.alt,
-	};
-}
-
-export function hasCaseStudy(slug: string) {
-	return caseStudyBySlug.has(slug);
-}
 
 export function getCaseStudyBySlug(slug: string) {
 	return caseStudyBySlug.get(slug) ?? null;
@@ -54,56 +34,13 @@ export function getCaseStudyRoleTags(slug: string): readonly string[] {
 	return role?.kind === "tags" ? role.tags : [];
 }
 
-/** The single most representative metric for a case study, for use in listings. */
-export function getCaseStudyHeadlineMetric(
-	slug: string,
-): CaseStudyMetric | null {
-	const caseStudy = getCaseStudyBySlug(slug);
-	if (!caseStudy) {
-		return null;
-	}
-
-	const spotlight = caseStudy.sections.find(
-		(section) => section.type === "spotlight",
-	);
-	if (spotlight?.type === "spotlight" && spotlight.metric) {
-		return spotlight.metric;
-	}
-
-	const outcome = caseStudy.sections.find(
-		(section) => section.type === "outcome",
-	);
-	if (outcome?.type === "outcome" && outcome.metrics?.length) {
-		return outcome.metrics[0];
-	}
-
-	return null;
-}
-
-export function getCaseStudyNeighbors(slug: string): CaseStudyNeighbors | null {
-	const currentIndex = caseStudyRegistry.findIndex(
+/** The case study after this one, wrapping from the last back to the first. */
+export function getNextCaseStudy(slug: string): CaseStudy | null {
+	const index = caseStudyRegistry.findIndex(
 		(caseStudy) => caseStudy.slug === slug,
 	);
-
-	if (currentIndex === -1) {
-		return null;
-	}
-
-	const prev = caseStudyRegistry[currentIndex - 1] ?? null;
-	const next = caseStudyRegistry[currentIndex + 1] ?? null;
-
-	return {
-		prev: prev ? toNeighbor(prev) : null,
-		next: next ? toNeighbor(next) : null,
-		position: currentIndex + 1,
-		total: caseStudyRegistry.length,
-	};
+	if (index === -1) return null;
+	return caseStudyRegistry[(index + 1) % caseStudyRegistry.length] ?? null;
 }
 
-export type {
-	CaseStudy,
-	CaseStudyMetric,
-	CaseStudyNeighbor,
-	CaseStudyNeighbors,
-} from "@/content/case-studies/types";
-export { buildSectionManifest } from "@/content/case-studies/types";
+export type { CaseStudy } from "@/content/case-studies/types";

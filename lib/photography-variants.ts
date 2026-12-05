@@ -1,5 +1,6 @@
+import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import sharp from "sharp";
+import sharp, { type SharpOptions } from "sharp";
 import {
 	avifObjectPath,
 	type PhotoVariants,
@@ -30,6 +31,26 @@ export type EncodedVariant = {
 };
 
 /**
+ * Decoder limits for every sharp pipeline that reads uploaded bytes: reject
+ * truncated files, and refuse pixel bombs before they are decoded. 120MP is
+ * well above any camera this site sees.
+ */
+export const UPLOADED_INPUT_OPTIONS: SharpOptions = {
+	failOn: "truncated",
+	limitInputPixels: 120_000_000,
+};
+
+const JPEG_MAGIC = [0xff, 0xd8, 0xff] as const;
+
+/** True when the buffer starts with the JPEG SOI marker, `FF D8 FF`. */
+export function hasJpegMagicBytes(source: Uint8Array) {
+	return (
+		source.length >= JPEG_MAGIC.length &&
+		JPEG_MAGIC.every((byte, index) => source[index] === byte)
+	);
+}
+
+/**
  * The narrowest grid rung fills its slot ~1:1 on 1x displays and needs the extra
  * headroom; every wider rung is downsampled by at least 2x, which hides more.
  */
@@ -44,7 +65,7 @@ function createBasePipeline(source: Buffer) {
 	// `.rotate()` with no argument bakes in EXIF orientation. It is a no-op on
 	// already-normalised buffers, so this is safe for both the original upload
 	// and the stored display JPEG used during backfill.
-	return sharp(source, { failOn: "none" }).rotate();
+	return sharp(source, UPLOADED_INPUT_OPTIONS).rotate();
 }
 
 export async function readImageSize(source: Buffer) {
@@ -79,7 +100,7 @@ export async function renderDisplayJpeg(source: Buffer) {
 }
 
 export async function renderThumbJpeg(displayBuffer: Buffer) {
-	return sharp(displayBuffer)
+	return sharp(displayBuffer, UPLOADED_INPUT_OPTIONS)
 		.resize(THUMB_MAX_PX, THUMB_MAX_PX, {
 			fit: "inside",
 			withoutEnlargement: true,

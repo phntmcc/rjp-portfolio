@@ -1,10 +1,8 @@
-function getRequiredEnv(name: string): string {
-	const value = process.env[name];
-	if (!value) {
-		throw new Error(`Missing required environment variable: ${name}`);
-	}
-	return value;
-}
+/**
+ * Environment values that are safe to reach the browser. Server-only secrets
+ * (the service-role key, the server admin allowlist) live in `server-env.ts`,
+ * which cannot be imported from client code.
+ */
 
 function getRequiredPublicEnv(
 	value: string | undefined,
@@ -16,11 +14,11 @@ function getRequiredPublicEnv(
 	return value;
 }
 
-function normalizeEmail(value: string) {
+export function normalizeEmail(value: string) {
 	return value.trim().toLowerCase();
 }
 
-function parseAdminEmailList(rawValue: string) {
+export function parseAdminEmailList(rawValue: string) {
 	return rawValue
 		.split(",")
 		.map((item) => normalizeEmail(item))
@@ -47,14 +45,6 @@ export function getSupabasePublishableKey() {
 	);
 }
 
-export function getSupabaseServiceKey() {
-	return (
-		process.env.SUPABASE_SERVICE_ROLE_KEY ??
-		process.env.SUPABASE_SECRET_KEY ??
-		getRequiredEnv("SUPABASE_SERVICE_ROLE_KEY")
-	);
-}
-
 export function getPhotosBucketName() {
 	return process.env.SUPABASE_PHOTOS_BUCKET ?? "photos";
 }
@@ -71,24 +61,6 @@ export function getSupabaseOrigin() {
 	} catch {
 		return null;
 	}
-}
-
-export function getServerAdminEmailAllowlist() {
-	const fromList = parseAdminEmailList(process.env.SUPABASE_ADMIN_EMAILS ?? "");
-	if (fromList.length > 0) return fromList;
-	const single = normalizeEmail(process.env.SUPABASE_ADMIN_EMAIL ?? "");
-	return single ? [single] : [];
-}
-
-export function getClientAdminEmailAllowlist() {
-	const fromList = parseAdminEmailList(
-		process.env.NEXT_PUBLIC_SUPABASE_ADMIN_EMAILS ?? "",
-	);
-	if (fromList.length > 0) return fromList;
-	const single = normalizeEmail(
-		process.env.NEXT_PUBLIC_SUPABASE_ADMIN_EMAIL ?? "",
-	);
-	return single ? [single] : [];
 }
 
 export function isEmailInAllowlist(

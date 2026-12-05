@@ -2,13 +2,14 @@
 	"$schema": "https://biomejs.dev/schemas/2.4.8/schema.json",
 	"files": {
 		"includes": [
-			"**",
-			"!**/.next",
-			"!**/node_modules",
-			"!**/out",
-			"!**/dist",
-			"!**/build",
-			"!**/coverage"
+			"*.{json,jsonc,ts,mjs,cjs}",
+			"app/**",
+			"components/**",
+			"content/**",
+			"hooks/**",
+			"lib/**",
+			"scripts/**",
+			".github/**"
 		]
 	},
 	"vcs": {

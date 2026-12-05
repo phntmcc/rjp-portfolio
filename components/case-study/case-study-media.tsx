@@ -9,14 +9,12 @@ const DEFAULT_DIMENSIONS = {
 type CaseStudyMediaFrameProps = {
 	media: CaseStudyMedia;
 	className?: string;
-	priority?: boolean;
 };
 
-/** Shared framed image used by spotlight, features, and decision-style blocks. */
+/** A rounded, softly shadowed frame that opens the image in the lightbox. */
 export function CaseStudyMediaFrame({
 	media,
 	className,
-	priority,
 }: CaseStudyMediaFrameProps) {
 	const orientation = media.orientation ?? "landscape";
 	const fallback = DEFAULT_DIMENSIONS[orientation];
@@ -29,7 +27,6 @@ export function CaseStudyMediaFrame({
 			alt={media.alt}
 			width={width}
 			height={height}
-			priority={priority}
 			className={className}
 		/>
 	);

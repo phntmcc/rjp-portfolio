@@ -1,97 +1,36 @@
-# RJP Portfolio
+# Robbie Patterson Portfolio
 
-Modern portfolio site built with Next.js App Router, Tailwind CSS v4, and Supabase-backed photography management.
+[![CI](https://github.com/phntmcc/rjp-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/phntmcc/rjp-portfolio/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/badge/live-robbiejpatterson.com-141414)](https://www.robbiejpatterson.com)
 
-## Highlights
+![The portfolio on desktop and phone](docs/screenshots/hero.webp)
 
-- Fast, responsive portfolio UI for projects and creative work
-- Photography gallery with metadata-aware rendering
-- Admin photography workflows backed by Supabase
-- CI checks for linting, type safety, and production build validation
+The code behind [robbiejpatterson.com](https://www.robbiejpatterson.com). I'm Robbie, a UX/UI and brand designer in Toronto, and I'm open to full-time roles. Say hi at [robbie@robbiejpatterson.com](mailto:robbie@robbiejpatterson.com).
 
-## Tech Stack
+## 2.0
 
-- Next.js 16 (App Router)
-- React 19 + TypeScript
-- Tailwind CSS v4
-- Supabase
-- Biome + ESLint
-- GitHub Actions (CI)
+A ground-up redesign. New look, new case studies, a new home for my photography, and plenty of small details I'd rather you found yourself.
 
-## Local Development
+Have a look at [robbiejpatterson.com](https://www.robbiejpatterson.com).
 
-### 1) Install dependencies
+## Built with
+
+Next.js, React, TypeScript, Tailwind CSS and Supabase, hosted on Vercel.
+
+## Running it locally
+
+You'll need Node 22.
 
 ```bash
 npm install
-```
-
-### 2) Configure environment variables
-
-Copy `.env.example` into `.env.local` and fill in the values:
-
-```bash
-# macOS / Linux
 cp .env.example .env.local
-
-# Windows PowerShell
-Copy-Item .env.example .env.local
-```
-
-Required variables:
-
-- `NEXT_PUBLIC_SITE_URL`
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `SUPABASE_ADMIN_EMAILS`
-- `NEXT_PUBLIC_SUPABASE_ADMIN_EMAILS`
-
-Optional variables:
-
-- `SUPABASE_PHOTOS_BUCKET` (default: `photos`)
-- `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
-
-### 3) Run the app
-
-```bash
 npm run dev
 ```
 
-## Quality Checks
+`.env.example` lists the variables. The photo features need a Supabase project, which you can set up by running the files in [`supabase/sql`](supabase/sql) in order.
 
-Run all pre-deploy checks:
+Run `npm run check` and `npm run build` before opening a pull request. [CONTRIBUTING.md](CONTRIBUTING.md) covers versions, branches and releases, and [CHANGELOG.md](CHANGELOG.md) has what changed in each version.
 
-```bash
-npm run predeploy
-```
+## Rights
 
-Or run them individually:
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-## Supabase Setup
-
-Run SQL migration(s):
-
-- `supabase/sql/001_photos.sql`
-
-## Deployment
-
-This project is designed to deploy on Vercel. Once the GitHub repo is connected to Vercel, pushes to `main` can deploy automatically.
-
-Recommended branch workflow:
-
-- Pull requests run CI (`lint`, `typecheck`, `build`)
-- Merge into `main`
-- Vercel auto-deploys `main`
-
-## Security Notes
-
-- Never commit `.env.local` or any secret-bearing `.env*` file
-- `SUPABASE_SERVICE_ROLE_KEY` must only be set in secure server-side environments (Vercel project settings), never exposed client-side
-- If a secret is ever committed, rotate it immediately in the provider dashboard
+The code is public so you can see how the site works. There's no open-source license, so please ask before reusing it. The writing, photography, brand and case-study material are © Robbie Patterson, all rights reserved. Client names and logos belong to their owners.
