@@ -14,7 +14,7 @@ import {
  * pastel, so the card matches the work it opens.
  */
 const ROLE_PASTELS: Record<string, string> = {
-	kpdi: "#dce9d3",
+	kpdi: "#ffcf9e",
 	wayward: "#e3dcf5",
 	"cactus-marketing": "#d3efe1",
 	freelance: "#f9e7b9",

@@ -4,6 +4,10 @@ Notable changes to [robbiejpatterson.com](https://www.robbiejpatterson.com). The
 
 ## [Unreleased]
 
+### Changed
+
+- The KPDI contract now runs to Present on the resume page and the resume PDF, and its card on the resume page is orange to match KPDI's brand.
+
 ## [2.0.1] - 2026-12-05
 
 ### Fixed
