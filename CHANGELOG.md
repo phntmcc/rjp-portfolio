@@ -4,6 +4,8 @@ Notable changes to [robbiejpatterson.com](https://www.robbiejpatterson.com). The
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-05
+
 ### Changed
 
 - The KPDI contract now runs to Present on the resume page and the resume PDF, and its card on the resume page is orange to match KPDI's brand.
@@ -83,7 +85,8 @@ The first version of the site. It launched on 2026-03-22; this entry covers it a
 - A privacy page for phntm OS.
 - Open Graph images, Vercel Analytics, and CI for lint, types and build.
 
-[Unreleased]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.2...HEAD
+[2.0.2]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/phntmcc/rjp-portfolio/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/phntmcc/rjp-portfolio/releases/tag/v1.0.0
