@@ -37,7 +37,7 @@ export const resumeContent = {
 			role: "UX/UI Designer (Contract)",
 			location: "Remote",
 			start: "Sep 2026",
-			end: "Dec 2026",
+			end: "Present",
 			highlights: [
 				"Designed a marketing campaign end to end: email templates, a landing page, and the UX/UI flow connecting them.",
 				"Redesigned case study pages for clearer storytelling and a more consistent visual system.",
