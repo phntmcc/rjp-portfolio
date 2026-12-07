@@ -9,6 +9,7 @@ export const NAV_LINKS: readonly QuickMenuItem[] = quickMenu.flatMap((group) =>
 /** Which nav link the current page belongs to, if any. */
 export function getActiveNavId(pathname: string): string | null {
 	if (pathname.startsWith("/projects")) return "work";
+	if (pathname.startsWith("/about")) return "about";
 	if (pathname.startsWith("/photography")) return "photos";
 	if (pathname.startsWith("/resume")) return "resume";
 	return null;

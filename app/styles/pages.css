@@ -3588,6 +3588,1960 @@ html[data-vt-active] .ph-stage-anchor {
 }
 
 /* -------------------------------------------------------------------------
+   About: shared
+   Cream ground, white cards, and one pastel: a soft red.
+   ------------------------------------------------------------------------- */
+
+.ab-page {
+	--ab-pastel: #ffc4bb;
+	--ab-red: #d6342a;
+	/* The stamp ink: deep enough to read as text on white. */
+	--ab-ink: #b42318;
+	--ab-pad: clamp(16px, 3vw, 72px);
+}
+
+.ab-section,
+.ab-sub {
+	width: min(100% - var(--ab-pad) * 2, 1600px);
+	margin-inline: auto;
+	padding-top: clamp(104px, 10vw, 240px);
+}
+
+.ab-sub {
+	padding-top: clamp(80px, 7vw, 180px);
+}
+
+.ab-title {
+	font-size: clamp(40px, 4.8vw, 112px);
+	font-weight: 750;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+
+/* A small label with a red dot, for the quieter headings. */
+.ab-kicker {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--ink-muted);
+	font-size: clamp(13px, 0.85vw, 16px);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+.ab-kicker::before {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--ab-red);
+	content: "";
+}
+
+.ab-copy {
+	max-width: 40ch;
+	margin-top: clamp(14px, 1.2vw, 28px);
+	color: var(--ink-muted);
+	font-size: clamp(18px, 1.25vw, 28px);
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+.ab-sub-text {
+	max-width: 760px;
+}
+
+.ab-sub-more,
+.ab-route-more {
+	margin-top: clamp(24px, 2.2vw, 44px);
+}
+
+.ab-link {
+	color: var(--ink);
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: var(--ab-red);
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 3px;
+	transition: color 0.2s ease-out;
+}
+
+.ab-link:hover {
+	color: var(--ab-ink);
+}
+
+.ab-link:focus-visible {
+	border-radius: 2px;
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------
+   About: hello
+   ------------------------------------------------------------------------- */
+
+.ab-hero {
+	display: grid;
+	gap: clamp(56px, 5vw, 120px);
+	width: min(100% - var(--ab-pad) * 2, 1600px);
+	margin-inline: auto;
+	padding-top: calc(var(--nav-offset) + clamp(40px, 6vw, 150px));
+}
+
+@media (min-width: 1024px) {
+	.ab-hero {
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+		align-items: center;
+	}
+}
+
+.ab-hero-title {
+	font-size: clamp(56px, 9vw, 220px);
+	font-weight: 750;
+	line-height: 1;
+	letter-spacing: -0.045em;
+}
+
+.ab-hero-line {
+	position: relative;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+}
+
+.ab-hero-star {
+	position: absolute;
+	top: -0.3em;
+	left: calc(100% + 0.04em);
+	display: block;
+	width: clamp(32px, 0.4em, 96px);
+	aspect-ratio: 1;
+	pointer-events: none;
+	animation: hero-deco-pop 0.7s var(--ease-spring) both;
+	animation-delay: calc(var(--enter-base, 0s) + 0.4s);
+}
+
+.ab-deco-glyph {
+	display: block;
+	animation: hero-twinkle 4.4s ease-in-out 1.6s infinite alternate;
+}
+
+.ab-hero-lead {
+	max-width: 22ch;
+	margin-top: clamp(20px, 1.8vw, 40px);
+	font-size: clamp(26px, 2.4vw, 56px);
+	font-weight: 680;
+	line-height: 1.08;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.ab-hero-copy {
+	max-width: 46ch;
+	margin-top: clamp(16px, 1.3vw, 28px);
+	color: var(--ink-muted);
+	font-size: clamp(18px, 1.2vw, 26px);
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+/* The portrait as a print, taped on at a slight angle. */
+.ab-print {
+	position: relative;
+	justify-self: center;
+	width: min(76vw, 320px);
+	margin: 0;
+	padding: clamp(10px, 0.9vw, 18px) clamp(10px, 0.9vw, 18px) 0;
+	border-radius: 6px;
+	background: var(--surface);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 40px 80px -40px rgb(20 20 20 / 0.35);
+	rotate: 3deg;
+	transition:
+		rotate 0.6s var(--ease-spring),
+		translate 0.6s var(--ease-spring);
+	animation: ab-print-in 1s var(--ease-out-quint) backwards;
+	animation-delay: calc(var(--enter-base, 0s) + 0.3s);
+}
+
+@media (min-width: 1024px) {
+	.ab-print {
+		width: min(100%, 440px);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.ab-print:hover {
+		translate: 0 -6px;
+		rotate: 0deg;
+	}
+}
+
+.ab-print-tape {
+	position: absolute;
+	top: -14px;
+	left: 50%;
+	z-index: 1;
+	width: 38%;
+	height: 28px;
+	border-radius: 2px;
+	background: color-mix(in oklab, var(--ab-pastel) 82%, transparent);
+	translate: -50% 0;
+	rotate: -2deg;
+}
+
+/* It develops: overexposed and soft, then sharp. */
+.ab-print-photo {
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	border-radius: 2px;
+	background: var(--subtle);
+	animation: ab-develop 1.8s ease-out backwards;
+	animation-delay: calc(var(--enter-base, 0s) + 0.45s);
+}
+
+/* Keeps the face in the middle of the tall crop. */
+.ab-print-photo img {
+	object-position: 73% 50%;
+}
+
+.ab-print-caption {
+	padding: 14px 4px 18px;
+	color: var(--ink-muted);
+	font-size: clamp(12px, 0.8vw, 15px);
+	letter-spacing: 0.02em;
+}
+
+@keyframes ab-print-in {
+	from {
+		opacity: 0.001;
+		translate: 0 40px;
+		rotate: 10deg;
+	}
+}
+
+@keyframes ab-develop {
+	from {
+		filter: brightness(1.8) saturate(0) contrast(0.7) blur(6px);
+	}
+	60% {
+		filter: brightness(1.1) saturate(0.8) blur(0);
+	}
+}
+
+/* -------------------------------------------------------------------------
+   About: the career route
+   Down the left on phones, every line showing. Across on wide screens, with
+   one line under the route for the stop in focus.
+   ------------------------------------------------------------------------- */
+
+.ab-route {
+	--route: 0;
+	position: relative;
+	margin-top: clamp(28px, 3vw, 64px);
+}
+
+.ab-route-track {
+	position: absolute;
+	top: 12px;
+	bottom: 12px;
+	left: 7px;
+	width: 2px;
+	border-radius: 2px;
+	background: var(--line);
+}
+
+.ab-route-fill {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--ab-red);
+	transform: scaleY(var(--route));
+	transform-origin: top;
+}
+
+.ab-route-stops {
+	display: grid;
+	gap: 22px;
+	margin: 0;
+	padding: 0 0 0 32px;
+	list-style: none;
+}
+
+.ab-route-stop {
+	position: relative;
+}
+
+.ab-route-dot {
+	position: relative;
+	display: grid;
+	gap: 2px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.ab-route-dot::before {
+	position: absolute;
+	top: 5px;
+	left: -31px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--ground);
+	box-shadow: 0 0 0 2px var(--line-strong);
+	content: "";
+	transition:
+		background-color 0.3s ease-out,
+		box-shadow 0.3s ease-out,
+		scale 0.45s var(--ease-spring);
+}
+
+.ab-route-stop[data-lit] .ab-route-dot::before {
+	background: var(--ab-red);
+	box-shadow:
+		0 0 0 3px var(--ground),
+		0 0 0 4.5px color-mix(in oklab, var(--ab-red) 40%, transparent);
+}
+
+.ab-route-stop[data-active] .ab-route-dot::before {
+	scale: 1.35;
+}
+
+.ab-route-dot:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+.ab-route-year {
+	color: var(--ink-faint);
+	font-size: 13px;
+	letter-spacing: 0.04em;
+}
+
+.ab-route-name {
+	font-size: clamp(22px, 1.7vw, 34px);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.025em;
+	transition: color 0.3s ease-out;
+}
+
+.ab-route-line {
+	max-width: 36ch;
+	margin-top: 4px;
+	color: var(--ink-muted);
+	font-size: 16px;
+	line-height: 1.45;
+	opacity: 0.55;
+	transition:
+		opacity 0.4s ease-out,
+		color 0.3s ease-out;
+}
+
+.ab-route-stop[data-lit] .ab-route-line {
+	opacity: 1;
+}
+
+.ab-route-stop[data-active] .ab-route-line {
+	color: var(--ink);
+}
+
+.ab-route-panel {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	.ab-route-track {
+		top: 6px;
+		right: calc(50% / var(--count));
+		bottom: auto;
+		left: calc(50% / var(--count));
+		width: auto;
+		height: 2px;
+	}
+
+	.ab-route-fill {
+		transform: scaleX(var(--route));
+		transform-origin: left;
+	}
+
+	.ab-route-stops {
+		grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+		gap: 0;
+		padding: 0;
+	}
+
+	.ab-route-stop {
+		display: flex;
+		justify-content: center;
+		padding-inline: 6px;
+	}
+
+	.ab-route-dot {
+		justify-items: center;
+		padding-top: 30px;
+		text-align: center;
+	}
+
+	.ab-route-dot::before {
+		top: 1px;
+		left: 50%;
+		translate: -50% 0;
+	}
+
+	.ab-route-stop:not([data-lit]) .ab-route-name {
+		color: var(--ink-faint);
+	}
+
+	.ab-route-line {
+		display: none;
+	}
+
+	/* The line for the stop in focus, kept inside the route's edges. */
+	.ab-route-panel {
+		position: relative;
+		display: block;
+		height: 3.4em;
+		margin-top: clamp(24px, 2vw, 40px);
+		font-size: clamp(17px, 1.1vw, 24px);
+	}
+
+	.ab-route-panel-text {
+		position: absolute;
+		top: 0;
+		left: calc(var(--at) * 100%);
+		padding: 0.6em 1.1em;
+		border-radius: 999px;
+		background: var(--surface);
+		box-shadow:
+			0 0 0 1px var(--hairline),
+			0 18px 40px -28px rgb(20 20 20 / 0.35);
+		white-space: nowrap;
+		translate: calc(var(--at) * -100%) 0;
+		animation: ab-panel-in 0.45s var(--ease-out-quint);
+	}
+}
+
+@keyframes ab-panel-in {
+	from {
+		opacity: 0;
+		margin-top: 8px;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   About: how I work
+   ------------------------------------------------------------------------- */
+
+.ab-work-list {
+	display: grid;
+	gap: clamp(28px, 3vw, 56px);
+	margin: clamp(28px, 3vw, 64px) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.ab-work-list {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.ab-work-point {
+	padding-top: clamp(18px, 1.4vw, 28px);
+	border-top: 1px solid var(--line);
+}
+
+.ab-work-n {
+	color: var(--ab-ink);
+	font-size: 14px;
+	letter-spacing: 0.06em;
+}
+
+.ab-work-title {
+	margin-top: clamp(14px, 1.4vw, 28px);
+	font-size: clamp(26px, 2.2vw, 48px);
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.ab-work-body {
+	max-width: 34ch;
+	margin-top: 12px;
+	color: var(--ink-muted);
+	font-size: clamp(17px, 1.1vw, 22px);
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+/* -------------------------------------------------------------------------
+   About: off the clock, the camera
+   A viewfinder: the shutter flashes the frame and the next place develops.
+   ------------------------------------------------------------------------- */
+
+.ab-camera,
+.ab-f1 {
+	display: grid;
+	gap: clamp(32px, 4vw, 96px);
+}
+
+@media (min-width: 1024px) {
+	.ab-camera {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		align-items: center;
+		row-gap: clamp(24px, 2vw, 40px);
+	}
+
+	/* The words sit beside the camera and its stamps, centred on both. */
+	.ab-camera > .ab-sub-text {
+		grid-row: 1 / span 2;
+	}
+
+	.ab-stamps {
+		grid-column: 2;
+	}
+
+	.ab-f1 {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		align-items: center;
+	}
+}
+
+.ab-finder-wrap {
+	justify-self: center;
+	width: min(100%, 56svh, 560px);
+}
+
+.ab-finder {
+	margin: 0;
+	padding: clamp(10px, 0.8vw, 16px);
+	border-radius: clamp(22px, 2vw, 36px);
+	background: var(--ink);
+	color: var(--ground);
+	box-shadow: 0 40px 80px -40px rgb(20 20 20 / 0.45);
+}
+
+.ab-finder-frame {
+	position: relative;
+	isolation: isolate;
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	border-radius: clamp(12px, 1.2vw, 22px);
+	background: #000;
+}
+
+.ab-finder-photo,
+.ab-finder-next {
+	position: absolute;
+	inset: 0;
+}
+
+.ab-finder-next {
+	z-index: -1;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.ab-finder-photo[data-develop] {
+	animation: ab-develop-quick 1.3s ease-out both;
+}
+
+@keyframes ab-develop-quick {
+	from {
+		filter: brightness(2) saturate(0) contrast(0.7) blur(10px);
+	}
+	55% {
+		filter: brightness(1.1) saturate(0.8) blur(0);
+	}
+	to {
+		filter: none;
+	}
+}
+
+.ab-finder-flash {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	background: #fff;
+	pointer-events: none;
+	animation: ab-flash 0.45s ease-out forwards;
+}
+
+@keyframes ab-flash {
+	from {
+		opacity: 0.95;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+/* Focus brackets in the corners. */
+.ab-finder-corners {
+	--c: rgb(255 255 255 / 0.85);
+	--l: 22px;
+	position: absolute;
+	inset: clamp(12px, 1.2vw, 20px);
+	z-index: 2;
+	background:
+		linear-gradient(var(--c), var(--c)) top left / var(--l) 2px no-repeat,
+		linear-gradient(var(--c), var(--c)) top left / 2px var(--l) no-repeat,
+		linear-gradient(var(--c), var(--c)) top right / var(--l) 2px no-repeat,
+		linear-gradient(var(--c), var(--c)) top right / 2px var(--l) no-repeat,
+		linear-gradient(var(--c), var(--c)) bottom left / var(--l) 2px no-repeat,
+		linear-gradient(var(--c), var(--c)) bottom left / 2px var(--l) no-repeat,
+		linear-gradient(var(--c), var(--c)) bottom right / var(--l) 2px no-repeat,
+		linear-gradient(var(--c), var(--c)) bottom right / 2px var(--l) no-repeat;
+	pointer-events: none;
+}
+
+.ab-finder-stamp,
+.ab-finder-count {
+	position: absolute;
+	z-index: 2;
+	font-size: clamp(11px, 0.75vw, 14px);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.ab-finder-stamp {
+	bottom: clamp(26px, 2.2vw, 40px);
+	left: clamp(26px, 2.2vw, 40px);
+	padding: 6px 10px;
+	border: 2px solid var(--ab-ink);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--ab-ink);
+	font-weight: 600;
+	rotate: -4deg;
+}
+
+.ab-finder-count {
+	top: clamp(26px, 2.2vw, 40px);
+	right: clamp(30px, 2.4vw, 44px);
+	color: #fff;
+	text-shadow: 0 1px 6px rgb(0 0 0 / 0.5);
+}
+
+.ab-finder-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: clamp(12px, 1vw, 18px) 4px 4px 8px;
+}
+
+.ab-finder-caption {
+	font-size: clamp(16px, 1vw, 20px);
+	line-height: 1.35;
+	text-wrap: pretty;
+}
+
+.ab-shutter {
+	flex: none;
+	width: 56px;
+	height: 56px;
+	border: 3px solid var(--ground);
+	border-radius: 50%;
+	background: var(--ab-red);
+	box-shadow: inset 0 0 0 3px var(--ink);
+	cursor: pointer;
+	transition: scale 0.2s var(--ease-snappy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.ab-shutter:hover {
+		scale: 1.06;
+	}
+}
+
+.ab-shutter:active {
+	scale: 0.9;
+}
+
+.ab-shutter:focus-visible {
+	outline: 2px solid var(--ground);
+	outline-offset: 3px;
+}
+
+/* The small stamps: tap one to go straight there. */
+.ab-stamps {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ab-stamp {
+	--tilt: -2deg;
+	display: inline-block;
+	padding: 7px 11px;
+	border: 1.5px solid var(--ab-ink);
+	border-radius: 6px;
+	background: var(--surface);
+	color: var(--ab-ink);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-transform: uppercase;
+	rotate: var(--tilt);
+	transition:
+		rotate 0.4s var(--ease-spring),
+		scale 0.3s var(--ease-spring),
+		background-color 0.2s ease-out,
+		color 0.2s ease-out;
+}
+
+.ab-stamps li:nth-child(even) .ab-stamp {
+	--tilt: 2deg;
+}
+
+button.ab-stamp {
+	cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	button.ab-stamp:hover {
+		rotate: 0deg;
+		scale: 1.05;
+	}
+}
+
+button.ab-stamp:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+
+.ab-stamp[aria-pressed="true"] {
+	background: var(--ab-ink);
+	color: var(--surface);
+}
+
+.ab-stamp-plain {
+	border-style: dashed;
+	border-color: var(--line-strong);
+	color: var(--ink-muted);
+}
+
+/* -------------------------------------------------------------------------
+   About: the road trip
+   Small screens get a timeline. Wide screens pin the section while the
+   route draws itself, stop by stop.
+   ------------------------------------------------------------------------- */
+
+.ab-trip {
+	width: min(100% - var(--ab-pad) * 2, 1600px);
+	margin-inline: auto;
+	padding-top: clamp(104px, 10vw, 240px);
+}
+
+.ab-cards,
+.ab-map {
+	display: none;
+}
+
+/* The stop card, swapped in as the line reaches each charger. */
+.ab-cards {
+	margin-top: clamp(24px, 2.6vw, 56px);
+}
+
+.ab-card {
+	display: flex;
+	grid-area: 1 / 1;
+	gap: clamp(16px, 1.4vw, 28px);
+	max-width: 600px;
+	padding: clamp(12px, 1vw, 18px);
+	border-radius: clamp(20px, 1.8vw, 32px);
+	background: var(--surface);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 24px 60px -36px rgb(20 20 20 / 0.3);
+	opacity: 0;
+	translate: 0 18px;
+	scale: 0.98;
+	pointer-events: none;
+	transition:
+		opacity 0.3s ease-out,
+		translate 0.5s var(--ease-out-quint),
+		scale 0.5s var(--ease-out-quint);
+}
+
+.ab-card[data-active] {
+	opacity: 1;
+	translate: 0 0;
+	scale: 1;
+	pointer-events: auto;
+	transition-delay: 0.06s;
+}
+
+.ab-card-photo {
+	flex: none;
+	width: min(clamp(150px, 13vw, 260px), 26svh);
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	border-radius: clamp(12px, 1vw, 20px);
+	background: var(--subtle);
+}
+
+.ab-card-body {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	gap: 8px;
+	min-width: 0;
+	padding: 6px 6px 6px 0;
+}
+
+.ab-card-kicker {
+	color: var(--ink-faint);
+	font-size: 13px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.ab-card-city {
+	font-size: clamp(26px, 2.2vw, 50px);
+	font-weight: 700;
+	line-height: 1.02;
+	letter-spacing: -0.03em;
+}
+
+.ab-card-time {
+	color: var(--ink-muted);
+	font-size: clamp(16px, 1vw, 20px);
+}
+
+.ab-card-worth {
+	font-size: clamp(38px, 3.4vw, 76px);
+	letter-spacing: -0.04em;
+}
+
+/* The charge chip: a tiny battery that fills to the departure charge. */
+.ab-chip {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 10px;
+	margin-top: 6px;
+	padding: 8px 14px 8px 10px;
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--ab-pastel) 55%, var(--ground));
+	font-size: clamp(15px, 0.9vw, 18px);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.ab-chip-text {
+	padding-left: 14px;
+}
+
+.ab-batt {
+	position: relative;
+	flex: none;
+	width: 26px;
+	height: 13px;
+	padding: 1.5px;
+	border: 1.5px solid currentColor;
+	border-radius: 4px;
+}
+
+.ab-batt::after {
+	position: absolute;
+	top: 2.5px;
+	right: -4.5px;
+	width: 2.5px;
+	height: 5px;
+	border-radius: 0 2px 2px 0;
+	background: currentColor;
+	content: "";
+}
+
+.ab-batt-fill {
+	display: block;
+	width: var(--from);
+	height: 100%;
+	border-radius: 1.5px;
+	background: var(--ab-red);
+}
+
+.ab-card[data-active] .ab-batt-fill,
+.ab-stop[data-reached] .ab-batt-fill {
+	width: var(--to);
+	background: var(--live);
+	transition:
+		width 1.4s var(--ease-out-quint) 0.35s,
+		background-color 0.5s ease-out 0.35s;
+}
+
+/* The map: no basemap, just the line, the dots and their names. */
+.ab-map {
+	position: relative;
+	justify-self: center;
+	width: min(
+		100%,
+		calc((100svh - var(--nav-offset) - 72px) * var(--map-ratio, 1))
+	);
+}
+
+.ab-map-svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.ab-map-ghost {
+	fill: none;
+	stroke: var(--line-strong);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-dasharray: 1 7;
+}
+
+.ab-map-line {
+	fill: none;
+	stroke: var(--ab-red);
+	stroke-width: 3.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-dasharray: 1 1;
+	stroke-dashoffset: 1;
+}
+
+.ab-map-head {
+	fill: var(--ab-red);
+}
+
+.ab-map-head-halo {
+	fill: color-mix(in oklab, var(--ab-red) 22%, transparent);
+	transform-origin: center;
+	transform-box: fill-box;
+	animation: ab-halo 1.8s ease-out infinite;
+}
+
+@keyframes ab-halo {
+	from {
+		scale: 0.6;
+		opacity: 1;
+	}
+	to {
+		scale: 1.6;
+		opacity: 0;
+	}
+}
+
+.ab-map-stops {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ab-map-stop {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.ab-map-dot {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	translate: -50% -50%;
+}
+
+button.ab-map-dot {
+	cursor: pointer;
+}
+
+.ab-map-dot::before {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: 0 0 0 2px var(--line-strong);
+	content: "";
+	transition:
+		background-color 0.3s ease-out,
+		box-shadow 0.3s ease-out,
+		scale 0.45s var(--ease-spring);
+}
+
+.ab-map-stop[data-lit] .ab-map-dot::before {
+	background: var(--ab-red);
+	box-shadow:
+		0 0 0 3px var(--surface),
+		0 0 0 4.5px color-mix(in oklab, var(--ab-red) 40%, transparent);
+}
+
+.ab-map-stop .ab-map-start::before {
+	background: var(--ink);
+	box-shadow: 0 0 0 3px var(--surface);
+}
+
+.ab-map-stop[data-current] .ab-map-dot::before,
+button.ab-map-dot:hover::before {
+	scale: 1.4;
+}
+
+button.ab-map-dot:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 1px;
+}
+
+.ab-map-label {
+	position: absolute;
+	color: var(--ink-faint);
+	font-size: clamp(12px, 0.8vw, 15px);
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+	transition: color 0.3s ease-out;
+}
+
+.ab-map-stop[data-side="r"] .ab-map-label {
+	top: 50%;
+	left: calc(100% - 2px);
+	translate: 0 -50%;
+}
+
+.ab-map-stop[data-side="l"] .ab-map-label {
+	top: 50%;
+	right: calc(100% - 2px);
+	translate: 0 -50%;
+}
+
+.ab-map-stop[data-side="t"] .ab-map-label {
+	bottom: calc(100% - 4px);
+	left: 50%;
+	translate: -50% 0;
+}
+
+.ab-map-stop[data-side="b"] .ab-map-label {
+	top: calc(100% - 4px);
+	left: 50%;
+	translate: -50% 0;
+}
+
+.ab-map-stop[data-side="br"] .ab-map-label {
+	top: calc(100% - 8px);
+	left: calc(100% - 6px);
+}
+
+.ab-map-stop[data-lit] .ab-map-label {
+	color: var(--ink);
+}
+
+.ab-map-stop[data-current] .ab-map-label {
+	font-weight: 700;
+}
+
+/* "Made it." pops up beside Austin once the line gets there. */
+.ab-map-flag {
+	position: absolute;
+	top: 14px;
+	left: 10px;
+	padding: 7px 14px;
+	border-radius: 999px;
+	background: var(--ab-red);
+	color: #fff;
+	font-size: clamp(16px, 1.1vw, 22px);
+	font-weight: 700;
+	white-space: nowrap;
+	transform-origin: 0 0;
+	opacity: 0;
+	scale: 0.4;
+	transition:
+		scale 0.5s var(--ease-spring),
+		rotate 0.5s var(--ease-spring),
+		opacity 0.2s ease-out;
+}
+
+.ab-map[data-done] .ab-map-flag {
+	opacity: 1;
+	scale: 1;
+	rotate: -4deg;
+}
+
+/* The timeline: the rail fills down the left as you scroll. */
+.ab-trip-list {
+	--fill: 0px;
+	position: relative;
+	display: grid;
+	gap: 24px;
+	margin: clamp(32px, 4vw, 64px) 0 0;
+	padding: 0 0 0 30px;
+	list-style: none;
+}
+
+.ab-trip-list::before,
+.ab-trip-list::after {
+	position: absolute;
+	top: 20px;
+	left: 7px;
+	width: 2px;
+	border-radius: 2px;
+	content: "";
+}
+
+.ab-trip-list::before {
+	bottom: 20px;
+	background: var(--line);
+}
+
+.ab-trip-list::after {
+	height: min(var(--fill), calc(100% - 40px));
+	background: var(--ab-red);
+}
+
+.ab-stop {
+	position: relative;
+	display: grid;
+	grid-template-columns: clamp(108px, 28vw, 180px) minmax(0, 1fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.ab-stop::before {
+	position: absolute;
+	top: 14px;
+	left: -29px;
+	z-index: 1;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--ground);
+	box-shadow: 0 0 0 2px var(--line-strong);
+	content: "";
+	transition:
+		background-color 0.3s ease-out,
+		box-shadow 0.3s ease-out,
+		scale 0.45s var(--ease-spring);
+}
+
+.ab-stop[data-reached]::before {
+	background: var(--ab-red);
+	box-shadow: 0 0 0 3px var(--ground);
+	scale: 1.15;
+}
+
+.ab-stop-start,
+.ab-stop-end {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.ab-stop-start::before {
+	background: var(--ink);
+	box-shadow: 0 0 0 3px var(--ground);
+}
+
+.ab-stop-photo {
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	border-radius: 16px;
+	background: var(--subtle);
+}
+
+.ab-stop-end .ab-stop-photo {
+	width: min(100%, 340px);
+}
+
+.ab-stop-body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 6px;
+}
+
+.ab-stop-city {
+	font-size: clamp(24px, 3vw, 40px);
+	font-weight: 700;
+	line-height: 1.04;
+	letter-spacing: -0.03em;
+}
+
+.ab-stop-time {
+	color: var(--ink-muted);
+	font-size: 16px;
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	.ab-trip {
+		height: calc(100svh + var(--phases) * 9.5svh);
+		margin-top: clamp(64px, 6vw, 160px);
+		padding-top: 0;
+	}
+
+	.ab-trip-stage {
+		position: sticky;
+		top: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+		column-gap: clamp(40px, 5vw, 140px);
+		align-items: center;
+		height: 100svh;
+		padding: calc(var(--nav-offset) + 16px) 0 32px;
+	}
+
+	.ab-cards {
+		display: grid;
+	}
+
+	.ab-map {
+		display: block;
+	}
+
+	.ab-trip-list {
+		display: none;
+	}
+}
+
+/* Wide, but still: the whole route at once, then the stops as a list. */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+	.ab-trip-stage {
+		display: grid;
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+		column-gap: clamp(40px, 5vw, 140px);
+		align-items: center;
+	}
+
+	.ab-map {
+		display: block;
+		width: 100%;
+	}
+
+	.ab-trip-list {
+		max-width: 760px;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   About: music
+   Four small stubs, the ice cave and a record to spin.
+   ------------------------------------------------------------------------- */
+
+.ab-music-head {
+	display: grid;
+	gap: 32px;
+	align-items: end;
+}
+
+@media (min-width: 768px) {
+	.ab-music-head {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+}
+
+.ab-stubs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(14px, 1.4vw, 28px);
+	align-items: start;
+	margin: clamp(32px, 3vw, 64px) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 1024px) {
+	.ab-stubs {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+.ab-stub {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 14px;
+	background: var(--surface);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 20px 40px -30px rgb(20 20 20 / 0.3);
+	transform: perspective(700px) rotateX(var(--rx, 0deg))
+		rotateY(var(--ry, 0deg));
+	transition: transform 0.5s var(--ease-out-quint);
+}
+
+.ab-stub[data-tilting] {
+	transition: transform 0.1s linear;
+}
+
+.ab-stub-photo {
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	background: var(--subtle);
+}
+
+/* The tear line between the photo and the details. */
+.ab-stub-body {
+	display: grid;
+	gap: 2px;
+	padding: 12px 14px 14px;
+	border-top: 1.5px dashed var(--line-strong);
+}
+
+.ab-stub-year {
+	color: var(--ab-ink);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+}
+
+.ab-stub-venue {
+	font-size: clamp(16px, 1.1vw, 22px);
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
+.ab-stub-city {
+	color: var(--ink-muted);
+	font-size: 14px;
+}
+
+.ab-stub-note {
+	margin-top: 12px;
+	color: var(--ink-muted);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+/* The ice cave: one line beside one photo. */
+.ab-ice {
+	display: flex;
+	gap: clamp(18px, 3vw, 56px);
+	align-items: center;
+	max-width: 980px;
+	margin: clamp(40px, 4vw, 88px) 0 0;
+}
+
+.ab-ice-photo {
+	flex: none;
+	width: clamp(132px, 22vw, 300px);
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	border-radius: clamp(12px, 1.2vw, 20px);
+	background: var(--subtle);
+}
+
+.ab-ice-line {
+	max-width: 30ch;
+	font-size: clamp(17px, 1.7vw, 34px);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.015em;
+	text-wrap: pretty;
+}
+
+.ab-ice-line .ab-link {
+	font-weight: inherit;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.14em;
+}
+
+/* The record: drop the needle and it spins. */
+.ab-record {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 10px 22px 10px 10px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--surface);
+	box-shadow: 0 0 0 1px var(--hairline);
+	color: var(--ink);
+	text-align: left;
+	cursor: pointer;
+	transition:
+		box-shadow 0.2s ease-out,
+		scale 0.2s var(--ease-snappy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.ab-record:hover {
+		box-shadow:
+			0 0 0 1px var(--line-strong),
+			0 16px 30px -22px rgb(20 20 20 / 0.4);
+	}
+}
+
+.ab-record:active {
+	scale: 0.97;
+}
+
+.ab-record:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+
+.ab-record-deck {
+	position: relative;
+	flex: none;
+	width: 64px;
+	height: 64px;
+	margin-right: 10px;
+}
+
+.ab-record-disc {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: repeating-radial-gradient(circle, #1b1b1b 0 2px, #2a2a2a 2px 3px);
+	animation: ab-spin 1.8s linear infinite paused;
+}
+
+.ab-record[data-on] .ab-record-disc {
+	animation-play-state: running;
+}
+
+.ab-record-label {
+	position: relative;
+	width: 38%;
+	height: 38%;
+	border-radius: 50%;
+	background: conic-gradient(var(--ab-red) 0 72%, var(--ab-pastel) 72% 100%);
+}
+
+.ab-record-label::after {
+	position: absolute;
+	inset: 40%;
+	border-radius: 50%;
+	background: var(--surface);
+	content: "";
+}
+
+/* The tone arm swings in from the right. */
+.ab-record-arm {
+	position: absolute;
+	top: -2px;
+	right: -10px;
+	width: 4px;
+	height: 44px;
+	border-radius: 2px;
+	background: var(--ink-muted);
+	transform-origin: 50% 3px;
+	transition: rotate 0.6s var(--ease-spring);
+}
+
+.ab-record-arm::before {
+	position: absolute;
+	top: -3px;
+	left: -3px;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--ink);
+	content: "";
+}
+
+.ab-record[data-on] .ab-record-arm {
+	rotate: 28deg;
+}
+
+.ab-record-text {
+	min-width: 22ch;
+	color: var(--ink-muted);
+	font-size: 13px;
+	letter-spacing: 0.04em;
+}
+
+.ab-record[data-on] .ab-record-text {
+	color: var(--ink);
+}
+
+@keyframes ab-spin {
+	to {
+		rotate: 360deg;
+	}
+}
+
+/* -------------------------------------------------------------------------
+   About: F1 lights out
+   ------------------------------------------------------------------------- */
+
+.ab-game {
+	padding: clamp(18px, 1.6vw, 32px);
+	border-radius: clamp(22px, 2vw, 36px);
+	background: var(--surface);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 30px 70px -40px rgb(20 20 20 / 0.3);
+}
+
+.ab-game-title {
+	font-size: clamp(22px, 1.6vw, 34px);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.025em;
+}
+
+/* The whole panel is the button, so it's easy to hit on a phone. */
+.ab-game-pad {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(18px, 1.6vw, 28px);
+	width: 100%;
+	min-height: clamp(260px, 22vw, 380px);
+	margin-top: 16px;
+	padding: 28px 16px;
+	border: 0;
+	border-radius: clamp(16px, 1.4vw, 26px);
+	background: var(--ink);
+	color: var(--ground);
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition: scale 0.15s var(--ease-snappy);
+}
+
+.ab-game-pad:active {
+	scale: 0.99;
+}
+
+.ab-game-pad:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 3px;
+}
+
+.ab-lights {
+	display: flex;
+	gap: clamp(10px, 1.2vw, 20px);
+}
+
+/* On with a glow, off at once, like the real gantry. */
+.ab-light {
+	width: clamp(38px, 3.6vw, 64px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #2e2e2e;
+	box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.6);
+}
+
+.ab-light[data-on] {
+	background: #ee2b20;
+	box-shadow:
+		0 0 22px 4px rgb(238 43 32 / 0.55),
+		inset 0 -3px 6px rgb(0 0 0 / 0.25);
+	transition:
+		background-color 0.08s ease-out,
+		box-shadow 0.3s ease-out;
+}
+
+.ab-game-prompt {
+	font-size: clamp(28px, 2.4vw, 52px);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.03em;
+}
+
+.ab-game-pad[data-phase="jump"] .ab-game-prompt {
+	color: var(--ab-pastel);
+}
+
+.ab-game-again {
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	opacity: 0.7;
+}
+
+.ab-game-meta {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 6px 16px;
+	margin-top: 14px;
+	color: var(--ink-muted);
+	font-size: 13px;
+	letter-spacing: 0.02em;
+}
+
+/* -------------------------------------------------------------------------
+   About: running
+   ------------------------------------------------------------------------- */
+
+/* The bib on one side, the distance under it. */
+.ab-run {
+	display: grid;
+	gap: clamp(36px, 4vw, 96px);
+}
+
+@media (min-width: 1024px) {
+	.ab-run {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		align-items: center;
+	}
+}
+
+.ab-run-stage {
+	display: grid;
+	gap: clamp(40px, 4vw, 72px);
+	justify-items: center;
+}
+
+/* A paper race bib, pinned at the top corners. */
+.ab-bib {
+	position: relative;
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	width: min(100%, 440px);
+	aspect-ratio: 4 / 3;
+	padding: clamp(14px, 1.2vw, 22px);
+	border-radius: 10px;
+	background: var(--surface);
+	box-shadow:
+		0 0 0 1px var(--hairline),
+		0 30px 60px -36px rgb(20 20 20 / 0.35);
+	rotate: -2deg;
+	transform-origin: 50% 0;
+	cursor: pointer;
+	user-select: none;
+}
+
+.ab-bib[data-swing] {
+	animation: ab-bib-swing 1.6s var(--ease-out-quint);
+}
+
+@keyframes ab-bib-swing {
+	0% {
+		rotate: -2deg;
+	}
+	14% {
+		rotate: 6deg;
+	}
+	32% {
+		rotate: -6deg;
+	}
+	50% {
+		rotate: 2.5deg;
+	}
+	68% {
+		rotate: -3.5deg;
+	}
+	84% {
+		rotate: -1.2deg;
+	}
+	100% {
+		rotate: -2deg;
+	}
+}
+
+/* The two safety pins. */
+.ab-bib-pin {
+	position: absolute;
+	top: 12px;
+	width: 34px;
+	height: 10px;
+	border: 1.5px solid color-mix(in oklab, var(--ink) 45%, transparent);
+	border-radius: 999px;
+	background: linear-gradient(to bottom, var(--surface), var(--subtle));
+}
+
+.ab-bib-pin[data-side="l"] {
+	left: 14px;
+	rotate: -14deg;
+}
+
+.ab-bib-pin[data-side="r"] {
+	right: 14px;
+	rotate: 14deg;
+}
+
+.ab-bib-band {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 18px;
+	padding: 8px 12px;
+	border-radius: 4px;
+	background: var(--ab-red);
+	color: #fff;
+	font-size: clamp(11px, 0.8vw, 14px);
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.ab-bib-number {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	align-self: center;
+	gap: 6px;
+	color: var(--ink);
+	font-size: clamp(72px, 9vw, 148px);
+	font-weight: 750;
+	line-height: 1;
+	letter-spacing: -0.05em;
+}
+
+.ab-bib-unit {
+	color: var(--ink-muted);
+	font-size: 0.22em;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+
+.ab-bib-foot {
+	display: flex;
+	justify-content: space-between;
+	padding-top: 10px;
+	border-top: 1.5px dashed var(--line);
+	color: var(--ink-muted);
+	font-size: clamp(11px, 0.8vw, 14px);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+/* The distance: fills with scroll, lights each 5 km marker as it passes. */
+.ab-km {
+	--run: 0;
+	width: 100%;
+	padding: 40px 0 30px;
+}
+
+.ab-km-track {
+	position: relative;
+	display: block;
+	height: 3px;
+	border-radius: 3px;
+	background: var(--line);
+}
+
+.ab-km-fill {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: var(--ab-red);
+	transform: scaleX(var(--run));
+	transform-origin: left;
+}
+
+.ab-km-mark {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--at) * 100%);
+	width: 10px;
+	height: 10px;
+	border: 2px solid var(--line);
+	border-radius: 50%;
+	background: var(--ground);
+	translate: -50% -50%;
+	transition:
+		border-color 0.25s ease-out,
+		background-color 0.25s ease-out,
+		box-shadow 0.3s ease-out;
+}
+
+.ab-km-mark[data-passed] {
+	border-color: var(--ab-red);
+	background: var(--ab-red);
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--ab-red) 22%, transparent);
+}
+
+.ab-km-mark-label {
+	position: absolute;
+	top: 16px;
+	left: 50%;
+	color: var(--ink-muted);
+	font-size: 11px;
+	translate: -50% 0;
+}
+
+.ab-km-head {
+	position: absolute;
+	top: 50%;
+	left: calc(var(--run) * 100%);
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--ab-red);
+	box-shadow: 0 0 0 4px var(--ground);
+	translate: -50% -50%;
+}
+
+/* The live count rides above the head and flips to Finish at the end. */
+.ab-km-count {
+	position: absolute;
+	bottom: 22px;
+	left: 50%;
+	padding: 4px 9px;
+	border-radius: 999px;
+	background: var(--ink);
+	color: var(--ground);
+	font-size: 12px;
+	white-space: nowrap;
+	translate: calc(-50% - (var(--run) - 0.5) * 60%) 0;
+}
+
+.ab-km[data-done] .ab-km-count {
+	background: var(--ab-red);
+	color: #fff;
+}
+
+/* -------------------------------------------------------------------------
+   About: say hi
+   ------------------------------------------------------------------------- */
+
+.ab-hi {
+	display: grid;
+	gap: clamp(48px, 5vw, 96px);
+	padding-bottom: clamp(88px, 8vw, 200px);
+}
+
+@media (min-width: 1024px) {
+	.ab-hi {
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		align-items: center;
+	}
+}
+
+.ab-hi .ab-title {
+	max-width: 18ch;
+}
+
+.ab-hi-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: clamp(28px, 2.6vw, 52px);
+}
+
+.ab-hi-actions .closing-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.ab-hi-print-wrap {
+	display: grid;
+	justify-items: center;
+}
+
+/* Delivery day: the closing print leans the other way from the portrait. */
+.ab-print.ab-hi-print {
+	width: min(68vw, 300px);
+	rotate: -3deg;
+	animation: none;
+}
+
+@media (min-width: 1024px) {
+	.ab-print.ab-hi-print {
+		width: min(100%, 360px);
+	}
+}
+
+.ab-hi-print .ab-print-photo {
+	animation: none;
+}
+
+.ab-hi-print .ab-print-photo img {
+	object-position: 50% 50%;
+}
+
+/* -------------------------------------------------------------------------
+   About: reduced motion
+   No pinning, spinning or flashing. The game still plays: the lights just
+   switch.
+   ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.ab-hero-star,
+	.ab-deco-glyph,
+	.ab-print,
+	.ab-print-photo,
+	.ab-map-head-halo,
+	.ab-finder-photo[data-develop],
+	.ab-route-panel-text,
+	.ab-record-disc {
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion wins over the entrances. */
+		animation: none !important;
+	}
+
+	.ab-finder-flash {
+		display: none;
+	}
+
+	.ab-print,
+	.ab-card,
+	.ab-batt-fill,
+	.ab-light[data-on],
+	.ab-stub,
+	.ab-stamp,
+	.ab-shutter,
+	.ab-record,
+	.ab-record-arm,
+	.ab-map-flag,
+	.ab-route-dot::before,
+	.ab-route-name,
+	.ab-route-line {
+		transition: none;
+	}
+
+	.ab-print:hover {
+		translate: none;
+		rotate: 3deg;
+	}
+
+	button.ab-stamp:hover {
+		rotate: var(--tilt);
+		scale: none;
+	}
+
+	.ab-stub {
+		transform: none;
+	}
+
+	.ab-map-head {
+		display: none;
+	}
+
+	.ab-batt-fill {
+		width: var(--to);
+		background: var(--live);
+	}
+
+	.ab-trip-list::after {
+		height: calc(100% - 40px);
+	}
+
+	.ab-stop::before {
+		background: var(--ab-red);
+		box-shadow: 0 0 0 3px var(--ground);
+	}
+}
+
+/* -------------------------------------------------------------------------
    Reduced motion: nothing drifts, flashes or tilts.
    ------------------------------------------------------------------------- */
 

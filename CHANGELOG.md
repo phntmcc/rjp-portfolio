@@ -4,6 +4,12 @@ Notable changes to [robbiejpatterson.com](https://www.robbiejpatterson.com). The
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-07
+
+### Added
+
+- An About page: a short career story, how I work, and life off the clock, from a Toronto to Austin road trip to an F1 reaction game.
+
 ## [2.0.2] - 2026-12-05
 
 ### Changed
@@ -85,7 +91,8 @@ The first version of the site. It launched on 2026-03-22; this entry covers it a
 - A privacy page for phntm OS.
 - Open Graph images, Vercel Analytics, and CI for lint, types and build.
 
-[Unreleased]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/phntmcc/rjp-portfolio/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/phntmcc/rjp-portfolio/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/phntmcc/rjp-portfolio/compare/v1.0.0...v2.0.0
