@@ -55,6 +55,13 @@ export const quickMenu: readonly QuickMenuGroup[] = [
 				inNav: true,
 			},
 			{
+				id: "about",
+				label: "About",
+				href: "/about",
+				shortcut: "a",
+				inNav: true,
+			},
+			{
 				id: "photos",
 				label: "Photos",
 				href: "/photography",

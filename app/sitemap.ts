@@ -24,6 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			priority: 0.9,
 		},
 		{
+			url: `${siteUrl}/about`,
+			lastModified,
+			changeFrequency: "monthly",
+			priority: 0.7,
+		},
+		{
 			url: `${siteUrl}/photography`,
 			lastModified,
 			changeFrequency: "monthly",

@@ -837,6 +837,26 @@ html main[data-entrance="waiting"]:not(.case-study-page) :where(*)::after {
 	}
 }
 
+/* Five links on a narrow phone: tighter, so the row clears the mark. */
+@media (max-width: 419px) {
+	.site-header-nav > .nav-row {
+		padding-inline: 4px;
+	}
+
+	.site-header-nav .nav-item {
+		margin: 0 1px;
+		padding-inline: 5px;
+		font-size: 13.5px;
+	}
+}
+
+@media (max-width: 379px) {
+	.site-header-nav .nav-item {
+		padding-inline: 4px;
+		font-size: 13px;
+	}
+}
+
 .nav-mark-glyph {
 	transition: transform 0.4s var(--ease-spring);
 }

@@ -56,6 +56,23 @@ export function scrollToTop() {
 	window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+/** Smooth-scroll to a page offset (instant under reduced motion). */
+export function scrollToY(top: number) {
+	const target = Math.max(0, top);
+	if (prefersReducedMotion()) {
+		jumpTo(target);
+		return;
+	}
+	if (lenisInstance) {
+		lenisInstance.scrollTo(target, {
+			duration: 0.9,
+			easing: (t) => 1 - (1 - t) ** 4,
+		});
+		return;
+	}
+	window.scrollTo({ top: target, behavior: "smooth" });
+}
+
 function elementTop(element: Element, extraOffset: number) {
 	return (
 		element.getBoundingClientRect().top +
